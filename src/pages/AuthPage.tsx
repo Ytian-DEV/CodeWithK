@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { StatPill } from '@/components/ui/StatPill';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { sfx } from '@/lib/sfx';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -54,6 +55,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const sfxEnabled = useUiStore((s) => s.sfxEnabled);
+  const theme = useUiStore((s) => s.theme);
+  const logoVariant = theme === 'dark' ? 'dark' : 'light';
+
   const {
     isAuthenticated,
     signInWithEmail,
@@ -68,8 +72,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   } = useAuthStore();
 
   const isSignIn = mode === 'signin';
-  const redirectTarget =
-    (location.state as { from?: string } | null)?.from || '/hub';
+  const redirectTarget = (location.state as { from?: string } | null)?.from || '/hub';
 
   usePageMeta(
     isSignIn ? 'Sign In — CodeWithK' : 'Create Account — CodeWithK',
@@ -124,31 +127,31 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   };
 
   return (
-    <div className="grid min-h-screen w-full lg:grid-cols-12">
-      {/* Left Velvet Obsidian Editorial Column */}
-      <aside className="flex flex-col justify-between border-b border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA] sm:p-10 lg:col-span-5 lg:border-b-0 lg:border-r lg:p-12">
+    <div className="cwk-ambient-canvas grid min-h-screen w-full text-[var(--cwk-ink)] lg:grid-cols-12">
+      {/* Left Soft Pastel Editorial Column */}
+      <aside className="flex flex-col justify-between border-b border-[var(--cwk-border)] p-6 sm:p-10 lg:col-span-5 lg:border-b-0 lg:border-r lg:p-12">
         <div className="flex items-center justify-between gap-4">
           <Link to="/" className="inline-flex items-center">
-            <LogoMark variant="dark" showWordmark size="lg" />
+            <LogoMark variant={logoVariant} showWordmark size="md" />
           </Link>
           <Link
             to="/"
-            className="text-xs font-medium text-[#9B96A8] transition-colors hover:text-[#F8F7FA]"
+            className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--cwk-muted)] transition-colors hover:text-[var(--cwk-ink)]"
           >
-            ← Back to Home
+            ← Home
           </Link>
         </div>
 
-        <div className="my-10 flex flex-col gap-7 lg:my-0">
+        <div className="my-10 flex flex-col gap-6 lg:my-0">
           <div className="self-start">
             <StatPill type="live" label="Track #1: SciPy Live" />
           </div>
 
-          <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.02em] sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.02em] text-[var(--cwk-ink)] sm:text-4xl">
             Build real mental models—not prompt habits.
           </h1>
 
-          <div className="divide-y divide-[#22202B] border-y border-[#22202B]">
+          <div className="cwk-card-elevated divide-y divide-[var(--cwk-border)] rounded-[22px] px-5">
             {[
               {
                 num: '01',
@@ -167,39 +170,47 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               },
             ].map((item) => (
               <div key={item.num} className="flex items-start gap-4 py-4">
-                <span className="pt-0.5 font-mono text-xs text-[#F6A9C6]">{item.num}</span>
+                <span className="pt-0.5 font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
+                  {item.num}
+                </span>
                 <div>
-                  <div className="text-sm font-semibold text-[#F8F7FA]">{item.title}</div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#9B96A8]">{item.detail}</p>
+                  <div className="text-sm font-semibold text-[var(--cwk-ink)]">{item.title}</div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--cwk-muted)]">
+                    {item.detail}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-[12px] border border-[#22202B] bg-[#0B0A0F] px-4 py-3.5 font-mono text-xs leading-5">
-            <div className="text-[#9B96A8]">
+          <div className="rounded-[18px] border border-[#2B2838] bg-[var(--cwk-code-bg)] px-4 py-3.5 font-mono text-xs leading-5">
+            <div className="text-[#A39EB2]">
               &gt;&gt;&gt; res = minimize(f, x0=-2.4, method=&apos;BFGS&apos;)
             </div>
-            <div className="mt-1 text-[#F6A9C6]">
+            <div className="mt-1 text-[#F48452]">
               x* = -1.306 &nbsp;&middot;&nbsp; f(x*) = -7.946 &nbsp;&middot;&nbsp;{' '}
               <span className="text-[#34D399]">converged</span>
             </div>
           </div>
         </div>
 
-        <p className="font-mono text-xs text-[#676275]">
+        <p className="font-mono text-xs text-[var(--cwk-subtle)]">
           100% free &amp; open curriculum &nbsp;&middot;&nbsp; Zero local install
         </p>
       </aside>
 
-      {/* Right Silk White Form Stage */}
-      <main id="main-content" className="flex flex-col justify-between bg-[#FAF9FB] p-6 text-[#14101A] sm:p-10 lg:col-span-7 lg:p-12">
-        <div className="flex items-center justify-end gap-2 text-xs text-[#5D5768]">
+      {/* Right Off-White Form Stage */}
+      <main
+        id="main-content"
+        className="flex flex-col justify-between bg-[var(--cwk-surface)] p-6 sm:p-10 lg:col-span-7 lg:p-12"
+      >
+        <div className="flex items-center justify-end gap-3 text-xs text-[var(--cwk-muted)]">
+          <ThemeToggle className="h-8 w-8 rounded-full bg-[var(--cwk-bg)]" />
           <span>{isSignIn ? "Don't have an account?" : 'Already have an account?'}</span>
           <Link
             to={isSignIn ? '/signup' : '/login'}
             onClick={clearError}
-            className="font-semibold text-[#14101A] underline decoration-[#CFC9D6] underline-offset-4 hover:decoration-[#14101A]"
+            className="font-semibold text-[var(--cwk-accent-ink)] underline decoration-[var(--cwk-accent)]/40 underline-offset-4 hover:decoration-[var(--cwk-accent)]"
           >
             {isSignIn ? 'Create one →' : 'Sign in →'}
           </Link>
@@ -207,12 +218,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
 
         <div className="mx-auto my-auto flex w-full max-w-[400px] flex-col gap-6 py-8">
           <div className="space-y-2">
-            <h2 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-[#14101A]">
+            <h2 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-[var(--cwk-ink)]">
               {isSignIn ? 'Welcome back' : 'Create your account'}
             </h2>
-            <p className="text-sm leading-[22px] text-[#5D5768]">
+            <p className="text-sm leading-[22px] text-[var(--cwk-muted)]">
               {isSignIn
-                ? 'Pick up your SciPy chapters, streaks, and Mistakes Vault where you left off.'
+                ? 'Pick up your courses, streaks, and Mistakes Vault where you left off.'
                 : 'Start Track #1: SciPy free forever and keep your verified diplomas in one place.'}
             </p>
           </div>
@@ -226,7 +237,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   if (isDemoMode) navigate(redirectTarget, { replace: true });
                 });
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-[#E6E2EA] bg-white px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-colors hover:border-[#CFC9D6] disabled:opacity-50"
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] transition-colors hover:border-[var(--cwk-border-strong)] disabled:opacity-50"
             >
               <GoogleMark />
               <span>Continue with Google</span>
@@ -239,7 +250,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   if (isDemoMode) navigate(redirectTarget, { replace: true });
                 });
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-[#E6E2EA] bg-white px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-colors hover:border-[#CFC9D6] disabled:opacity-50"
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] transition-colors hover:border-[var(--cwk-border-strong)] disabled:opacity-50"
             >
               <GitHubMark />
               <span>Continue with GitHub</span>
@@ -247,18 +258,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </div>
 
           <div className="relative flex items-center py-1">
-            <div className="w-full border-t border-[#E6E2EA]" />
-            <span className="shrink-0 bg-[#FAF9FB] px-3 text-xs font-medium text-[#8A8496]">
+            <div className="w-full border-t border-[var(--cwk-border)]" />
+            <span className="shrink-0 bg-[var(--cwk-surface)] px-3 text-xs font-medium text-[var(--cwk-subtle)]">
               or continue with email
             </span>
-            <div className="w-full border-t border-[#E6E2EA]" />
+            <div className="w-full border-t border-[var(--cwk-border)]" />
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             {!isSignIn && (
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="auth-fullname" className="text-xs font-medium text-[#5D5768]">
-                  Full Name <span className="text-[#8A8496]">(for certificates)</span>
+                <label htmlFor="auth-fullname" className="text-xs font-medium text-[var(--cwk-muted)]">
+                  Full Name <span className="text-[var(--cwk-subtle)]">(for certificates)</span>
                 </label>
                 <input
                   id="auth-fullname"
@@ -267,13 +278,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Ada Lovelace"
-                  className="w-full rounded-[10px] border border-[#E6E2EA] bg-white px-3.5 py-2.5 text-sm leading-[22px] text-[#14101A] placeholder:text-[#8A8496] focus:border-[#14101A] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-3.5 py-2.5 text-sm leading-[22px] text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] focus:border-[var(--cwk-accent)] focus:outline-none"
                 />
               </div>
             )}
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="auth-email" className="text-xs font-medium text-[#5D5768]">
+              <label htmlFor="auth-email" className="text-xs font-medium text-[var(--cwk-muted)]">
                 Email
               </label>
               <input
@@ -283,13 +294,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@university.edu"
-                className="w-full rounded-[10px] border border-[#E6E2EA] bg-white px-3.5 py-2.5 text-sm leading-[22px] text-[#14101A] placeholder:text-[#8A8496] focus:border-[#14101A] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-3.5 py-2.5 text-sm leading-[22px] text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] focus:border-[var(--cwk-accent)] focus:outline-none"
               />
-              {fieldErrors.email && <p className="text-xs text-[#E11D48]">{fieldErrors.email}</p>}
+              {fieldErrors.email && (
+                <p className="text-xs text-[var(--cwk-coral)]">{fieldErrors.email}</p>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="auth-password" className="text-xs font-medium text-[#5D5768]">
+              <label htmlFor="auth-password" className="text-xs font-medium text-[var(--cwk-muted)]">
                 Password
               </label>
               <div className="relative flex items-center">
@@ -300,24 +313,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full rounded-[10px] border border-[#E6E2EA] bg-white py-2.5 pl-3.5 pr-10 text-sm leading-[22px] text-[#14101A] placeholder:text-[#8A8496] focus:border-[#14101A] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--cwk-border)] bg-[var(--cwk-bg)] py-2.5 pl-3.5 pr-10 text-sm leading-[22px] text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] focus:border-[var(--cwk-accent)] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 cursor-pointer text-[#8A8496] hover:text-[#14101A]"
+                  className="absolute right-3 cursor-pointer text-[var(--cwk-subtle)] hover:text-[var(--cwk-ink)]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {fieldErrors.password && (
-                <p className="text-xs text-[#E11D48]">{fieldErrors.password}</p>
+                <p className="text-xs text-[var(--cwk-coral)]">{fieldErrors.password}</p>
               )}
             </div>
 
             {error && (
-              <div className="rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-2.5 text-xs text-[#E11D48]">
+              <div className="rounded-xl border border-[var(--cwk-coral)]/30 bg-[var(--cwk-coral)]/10 px-3.5 py-2.5 text-xs text-[var(--cwk-coral)]">
                 {error}
               </div>
             )}
@@ -325,7 +338,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 w-full cursor-pointer rounded-full bg-[#14101A] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B] disabled:opacity-50"
+              className="mt-1 w-full cursor-pointer rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95 disabled:opacity-50"
             >
               {loading
                 ? 'Authenticating...'
@@ -336,17 +349,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </form>
 
           {isDemoMode && (
-            <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E6E2EA] bg-white px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-4 py-3">
               <div>
-                <div className="text-xs font-semibold text-[#14101A]">Local Studio Sandbox</div>
-                <div className="text-[11px] text-[#5D5768]">
+                <div className="text-xs font-semibold text-[var(--cwk-ink)]">
+                  Local Studio Sandbox
+                </div>
+                <div className="text-[11px] text-[var(--cwk-muted)]">
                   Explore immediately with saved browser progress
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleDemoEnter}
-                className="shrink-0 cursor-pointer rounded-full bg-[#F6A9C6] px-3.5 py-1.5 text-xs font-semibold text-[#14101A] transition-all hover:brightness-95"
+                className="shrink-0 cursor-pointer rounded-full bg-[var(--cwk-accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--cwk-accent-ink)] transition-colors hover:bg-[var(--cwk-accent)] hover:text-[var(--cwk-on-accent)]"
               >
                 Demo Hub →
               </button>
@@ -354,11 +369,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           )}
         </div>
 
-        <div className="text-center font-mono text-xs text-[#8A8496]">
+        <div className="text-center font-mono text-xs text-[var(--cwk-subtle)]">
           Row-level security enabled &nbsp;&middot;&nbsp;{' '}
           <Link
             to="/verify"
-            className="text-[#5D5768] underline decoration-[#CFC9D6] underline-offset-4 hover:text-[#14101A]"
+            className="text-[var(--cwk-muted)] underline decoration-[var(--cwk-border-strong)] underline-offset-4 hover:text-[var(--cwk-ink)]"
           >
             Verify a diploma
           </Link>

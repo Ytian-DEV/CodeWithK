@@ -83,6 +83,8 @@ export const TrackWorkspacePage: React.FC = () => {
     toggleBookmark,
   } = useProgressStore();
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
+  const theme = useUiStore((s) => s.theme);
+  const logoVariant = theme === 'dark' ? 'dark' : 'light';
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [viewMode, setViewMode] = useState<LessonViewMode>(profile?.preferredView ?? 'split');
@@ -185,7 +187,12 @@ export const TrackWorkspacePage: React.FC = () => {
   const prevChapter = SCIPY_CHAPTERS.find((c) => c.order === chapterMeta.order - 1);
   const nextChapter = SCIPY_CHAPTERS.find((c) => c.order === chapterMeta.order + 1);
 
-  const masteryNavItems: { tool: Exclude<WorkspaceTool, 'lesson'>; to: string; label: string; badge?: number }[] = [
+  const masteryNavItems: {
+    tool: Exclude<WorkspaceTool, 'lesson'>;
+    to: string;
+    label: string;
+    badge?: number;
+  }[] = [
     { tool: 'lab', to: '/tracks/scipy/lab', label: 'Pyodide Lab' },
     { tool: 'exercises', to: '/tracks/scipy/exercises', label: 'Exercises Hub' },
     {
@@ -203,18 +210,21 @@ export const TrackWorkspacePage: React.FC = () => {
   const renderRailContent = () => (
     <div className="flex h-full flex-col justify-between gap-6">
       <div className="space-y-5">
-        <div className="space-y-2 px-1">
-          <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#9B96A8]">
+        <div className="space-y-2 rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-3.5 shadow-2xs">
+          <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
             <span>Track #1: SciPy</span>
-            <span>{completedChaptersCount}/10</span>
+            <span className="font-semibold text-[var(--cwk-ink)]">{completedChaptersCount}/10</span>
           </div>
-          <div className="h-1 w-full overflow-hidden rounded-full bg-[#22202B]">
-            <div className="h-full rounded-full bg-[#F6A9C6]" style={{ width: `${trackPct}%` }} />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--cwk-elevated)]">
+            <div
+              className="h-full rounded-full bg-[var(--cwk-accent)] transition-all"
+              style={{ width: `${trackPct}%` }}
+            />
           </div>
         </div>
 
         <div className="space-y-1">
-          <p className="px-2 font-mono text-[10px] uppercase tracking-wider text-[#676275]">
+          <p className="px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--cwk-subtle)]">
             Core Lessons (10)
           </p>
           {SCIPY_CHAPTERS.map((ch) => {
@@ -226,10 +236,11 @@ export const TrackWorkspacePage: React.FC = () => {
                 key={ch.id}
                 to={`/tracks/scipy/lesson/${ch.id}`}
                 onClick={() => setMobileDrawerOpen(false)}
-                className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs transition-colors ${
+                style={active ? { boxShadow: 'var(--cwk-pill-active-shadow)' } : undefined}
+                className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs transition-all ${
                   active
-                    ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
-                    : 'font-medium text-[#9B96A8] hover:text-[#F8F7FA]'
+                    ? 'bg-[var(--cwk-pill-active-bg)] font-semibold text-[var(--cwk-pill-active-ink)]'
+                    : 'font-medium text-[var(--cwk-muted)] hover:bg-[var(--cwk-surface)]/60 hover:text-[var(--cwk-ink)]'
                 }`}
               >
                 <MasteryRing percent={pct} size={18} strokeWidth={2.2} />
@@ -241,33 +252,37 @@ export const TrackWorkspacePage: React.FC = () => {
           })}
         </div>
 
-        <div className="space-y-1 border-t border-[#22202B] pt-4">
-          <p className="px-2 font-mono text-[10px] uppercase tracking-wider text-[#676275]">
+        <div className="space-y-1 border-t border-[var(--cwk-border)] pt-4">
+          <p className="px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--cwk-subtle)]">
             Mastery Tools
           </p>
-          {masteryNavItems.map((item) => (
-            <Link
-              key={item.tool}
-              to={item.to}
-              onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between rounded-full px-3 py-2 text-xs font-medium transition-colors ${
-                routeTool === item.tool
-                  ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
-                  : 'text-[#9B96A8] hover:text-[#F8F7FA]'
-              }`}
-            >
-              <span>{item.label}</span>
-              {item.badge !== undefined && (
-                <span className="rounded-full bg-[#F6A9C6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#14101A]">
-                  {item.badge}
-                </span>
-              )}
-            </Link>
-          ))}
+          {masteryNavItems.map((item) => {
+            const isActive = routeTool === item.tool;
+            return (
+              <Link
+                key={item.tool}
+                to={item.to}
+                onClick={() => setMobileDrawerOpen(false)}
+                style={isActive ? { boxShadow: 'var(--cwk-pill-active-shadow)' } : undefined}
+                className={`flex items-center justify-between rounded-full px-3.5 py-2 text-xs transition-all ${
+                  isActive
+                    ? 'bg-[var(--cwk-pill-active-bg)] font-semibold text-[var(--cwk-pill-active-ink)]'
+                    : 'font-medium text-[var(--cwk-muted)] hover:bg-[var(--cwk-surface)]/60 hover:text-[var(--cwk-ink)]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.badge !== undefined && (
+                  <span className="rounded-full bg-[var(--cwk-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--cwk-accent-ink)]">
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
-      <div className="px-2 font-mono text-[11px] text-[#676275]">
+      <div className="px-3 font-mono text-[11px] text-[var(--cwk-subtle)]">
         10 Core Chapters &bull; 17 Modules Live
       </div>
     </div>
@@ -289,14 +304,14 @@ export const TrackWorkspacePage: React.FC = () => {
       {nextChapter ? (
         <Link
           to={`/tracks/scipy/lesson/${nextChapter.id}`}
-          className="rounded-full bg-[#14101A] px-5 py-2 text-xs font-semibold text-[#F8F7FA] hover:bg-[#221D2B]"
+          className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
         >
           Next: Ch. {String(nextChapter.order).padStart(2, '0')} {nextChapter.title} →
         </Link>
       ) : (
         <Link
           to="/tracks/scipy/quiz"
-          className="rounded-full bg-[#F6A9C6] px-5 py-2 text-xs font-semibold text-[#14101A] hover:brightness-95"
+          className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
         >
           Take 25Q Final Boss Quiz →
         </Link>
@@ -305,31 +320,31 @@ export const TrackWorkspacePage: React.FC = () => {
   );
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#111015]">
+    <div className="cwk-ambient-canvas flex min-h-screen w-full flex-col text-[var(--cwk-ink)]">
       {/* Top Workspace Utility Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#22202B] bg-[#111015] px-4 py-2.5 text-[#F8F7FA]">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--cwk-border)] bg-[var(--cwk-shell-bg)] px-4 py-2.5 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Open chapter menu"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#22202B] bg-[#191720] text-[#F8F7FA] lg:hidden"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] text-[var(--cwk-ink)] lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>
 
           <Link to="/hub" className="inline-flex items-center">
-            <LogoMark variant="dark" size="sm" />
+            <LogoMark variant={logoVariant} size="sm" />
           </Link>
 
           <Link
             to="/hub"
-            className="rounded-full border border-[#22202B] bg-[#191720] px-3 py-1 text-xs font-semibold text-[#F8F7FA] transition-colors hover:border-[#322F3D]"
+            className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-3.5 py-1 text-xs font-semibold text-[var(--cwk-ink)] shadow-2xs transition-colors hover:border-[var(--cwk-border-strong)]"
           >
-            ← Hub
+            ← Dashboard
           </Link>
 
-          <span className="hidden font-mono text-xs text-[#9B96A8] sm:inline">
+          <span className="hidden font-mono text-xs text-[var(--cwk-muted)] sm:inline">
             {routeTool !== 'lesson'
               ? `SciPy / ${TOOL_LABELS[routeTool]}`
               : `SciPy / ${String(chapterMeta.order).padStart(2, '0')} ${chapterMeta.title}`}
@@ -337,7 +352,7 @@ export const TrackWorkspacePage: React.FC = () => {
         </div>
 
         {(routeTool === 'lesson' || routeTool === 'deck') && (
-          <div className="flex items-center gap-1 rounded-full border border-[#22202B] bg-[#0B0A0F] p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] p-1">
             {(
               [
                 { id: 'guide', label: 'Guide' },
@@ -354,10 +369,15 @@ export const TrackWorkspacePage: React.FC = () => {
                     navigate(`/tracks/scipy/lesson/${chapter.id}`);
                   }
                 }}
-                className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                style={
                   effectiveViewMode === mode.id
-                    ? 'bg-[#2A2736] text-[#F8F7FA]'
-                    : 'text-[#9B96A8] hover:text-[#F8F7FA]'
+                    ? { boxShadow: 'var(--cwk-pill-active-shadow)' }
+                    : undefined
+                }
+                className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
+                  effectiveViewMode === mode.id
+                    ? 'bg-[var(--cwk-pill-active-bg)] text-[var(--cwk-pill-active-ink)]'
+                    : 'text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
                 }`}
               >
                 {mode.label}
@@ -371,10 +391,10 @@ export const TrackWorkspacePage: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleBookmarkToggle()}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 isBookmarked
-                  ? 'border-[#F6A9C6] bg-[#241922] text-[#F6A9C6]'
-                  : 'border-[#22202B] bg-[#191720] text-[#9B96A8] hover:text-[#F8F7FA]'
+                  ? 'border-[var(--cwk-accent)]/40 bg-[var(--cwk-accent-soft)] text-[var(--cwk-accent-ink)]'
+                  : 'border-[var(--cwk-border)] bg-[var(--cwk-surface)] text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" />
@@ -386,15 +406,15 @@ export const TrackWorkspacePage: React.FC = () => {
             type="button"
             onClick={() => setShortcutsOpen(true)}
             aria-label="Keyboard shortcuts"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#22202B] bg-[#191720] text-[#9B96A8] hover:text-[#F8F7FA]"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]"
           >
             <HelpCircle className="h-4 w-4" />
           </button>
 
-          <ThemeToggle className="border-[#22202B] bg-[#191720] text-[#9B96A8]" />
+          <ThemeToggle className="h-8 w-8 rounded-full bg-[var(--cwk-surface)]" />
 
           {totalXp > 0 && (
-            <span className="rounded-full border border-[#614716] bg-[#261D0F] px-3 py-1 font-mono text-xs text-[#FEF3C7]">
+            <span className="rounded-full border border-[var(--cwk-pill-xp-border)] bg-[var(--cwk-pill-xp-bg)] px-3 py-1 font-mono text-xs font-semibold text-[var(--cwk-pill-xp-ink)]">
               {totalXp.toLocaleString()} XP
             </span>
           )}
@@ -403,26 +423,24 @@ export const TrackWorkspacePage: React.FC = () => {
 
       {/* Main Split Frame */}
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-[248px] shrink-0 border-r border-[#22202B] bg-[#111015] p-3 lg:block">
-          {renderRailContent()}
-        </aside>
+        <aside className="hidden w-[252px] shrink-0 p-3.5 lg:block">{renderRailContent()}</aside>
 
         {mobileDrawerOpen && (
           <div
-            className="fixed inset-0 z-40 flex bg-black/75 lg:hidden"
+            className="fixed inset-0 z-40 flex bg-black/40 backdrop-blur-xs lg:hidden"
             onClick={() => setMobileDrawerOpen(false)}
           >
             <aside
-              className="flex h-full w-[272px] flex-col border-r border-[#22202B] bg-[#111015] p-4"
+              className="cwk-ambient-canvas flex h-full w-[276px] flex-col border-r border-[var(--cwk-border)] p-4 shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-3 flex items-center justify-between">
-                <LogoMark variant="dark" showWordmark size="sm" />
+                <LogoMark variant={logoVariant} showWordmark size="sm" />
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(false)}
                   aria-label="Close chapter menu"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#22202B] text-[#9B96A8]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] text-[var(--cwk-muted)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -432,8 +450,12 @@ export const TrackWorkspacePage: React.FC = () => {
           </div>
         )}
 
-        <div className="min-w-0 flex-1 p-2 sm:p-3">
-          <main id="main-content" className="min-h-full w-full rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-7">
+        <div className="min-w-0 flex-1 p-2.5 sm:p-4 lg:pl-0">
+          <main
+            id="main-content"
+            style={{ boxShadow: 'var(--cwk-card-shadow)' }}
+            className="min-h-full w-full rounded-[26px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-md sm:p-7"
+          >
             {routeTool === 'lab' ? (
               <PyodideSandboxView />
             ) : routeTool === 'exercises' ? (
@@ -483,10 +505,12 @@ export const TrackWorkspacePage: React.FC = () => {
                           </p>
                         ))}
                         {block.bullets && (
-                          <ul className="space-y-1.5 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 text-xs leading-relaxed text-[var(--cwk-ink)]">
+                          <ul className="space-y-1.5 rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 text-xs leading-relaxed text-[var(--cwk-ink)]">
                             {block.bullets.map((b, i) => (
                               <li key={i} className="flex gap-2">
-                                <span className="font-mono text-[var(--cwk-pink-ink)]">&bull;</span>
+                                <span className="font-mono text-[var(--cwk-accent-ink)]">
+                                  &bull;
+                                </span>
                                 <span>{b}</span>
                               </li>
                             ))}
@@ -499,7 +523,7 @@ export const TrackWorkspacePage: React.FC = () => {
                     return (
                       <section
                         key={block.id}
-                        className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
+                        className="rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
                       >
                         <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
                           {block.label}
@@ -509,7 +533,7 @@ export const TrackWorkspacePage: React.FC = () => {
                           {block.body}
                         </p>
                         {block.code && (
-                          <pre className="mt-3 overflow-x-auto rounded-[8px] border border-[#22202B] bg-[#0B0A0F] p-3 font-mono text-xs text-[#E6E2EA]">
+                          <pre className="mt-3 overflow-x-auto rounded-[12px] border border-[#2B2838] bg-[var(--cwk-code-bg)] p-3.5 font-mono text-xs text-[#E6E2EA]">
                             {block.code}
                           </pre>
                         )}
@@ -520,9 +544,9 @@ export const TrackWorkspacePage: React.FC = () => {
                     return (
                       <section
                         key={block.id}
-                        className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
+                        className="rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
                       >
-                        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-pink-ink)]">
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-accent-ink)]">
                           {block.label}
                         </p>
                         <div className="mt-2 font-mono text-sm font-bold text-[var(--cwk-ink)]">
@@ -582,10 +606,10 @@ export const TrackWorkspacePage: React.FC = () => {
                               </p>
                             ))}
                             {block.bullets && (
-                              <ul className="space-y-1.5 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 text-xs leading-relaxed">
+                              <ul className="space-y-1.5 rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 text-xs leading-relaxed">
                                 {block.bullets.map((b, i) => (
                                   <li key={i} className="flex gap-2">
-                                    <span className="font-mono text-[var(--cwk-pink-ink)]">
+                                    <span className="font-mono text-[var(--cwk-accent-ink)]">
                                       &bull;
                                     </span>
                                     <span>{b}</span>
@@ -600,7 +624,7 @@ export const TrackWorkspacePage: React.FC = () => {
                         return (
                           <section
                             key={block.id}
-                            className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
+                            className="rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
                           >
                             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
                               {block.label}
@@ -609,7 +633,7 @@ export const TrackWorkspacePage: React.FC = () => {
                               {block.body}
                             </p>
                             {block.code && (
-                              <pre className="mt-2.5 overflow-x-auto rounded-[8px] border border-[#22202B] bg-[#0B0A0F] p-3 font-mono text-xs text-[#E6E2EA]">
+                              <pre className="mt-2.5 overflow-x-auto rounded-[12px] border border-[#2B2838] bg-[var(--cwk-code-bg)] p-3.5 font-mono text-xs text-[#E6E2EA]">
                                 {block.code}
                               </pre>
                             )}
@@ -620,9 +644,9 @@ export const TrackWorkspacePage: React.FC = () => {
                         return (
                           <section
                             key={block.id}
-                            className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
+                            className="rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
                           >
-                            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-pink-ink)]">
+                            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-accent-ink)]">
                               {block.label}
                             </p>
                             <div className="mt-1.5 font-mono text-xs font-bold text-[var(--cwk-ink)]">

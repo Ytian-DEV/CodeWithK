@@ -34,7 +34,7 @@ export const TrackPlaceholderPage: React.FC = () => {
             to="/hub"
             className="inline-block font-mono text-xs text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]"
           >
-            ← Course Hub
+            ← Dashboard
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-3xl font-bold leading-[42px] tracking-[-0.015em] sm:text-[36px]">
@@ -48,21 +48,21 @@ export const TrackPlaceholderPage: React.FC = () => {
           <p className="max-w-2xl text-sm leading-[22px] text-[var(--cwk-muted)]">{track.tagline}</p>
         </div>
 
-        <div className="rounded-[16px] border border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA]">
+        <div className="cwk-art-peach rounded-[22px] border border-[var(--cwk-border)] p-6 text-[var(--cwk-ink)]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="font-mono text-xs text-[#F6A9C6]">
+              <div className="font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
                 {isMistakesView
-                  ? 'Milestone 2/3 Workspace • Mistakes Vault'
-                  : 'Milestone 2 Workspace • Interactive Pyodide Studio'}
+                  ? 'Mastery Workspace • Mistakes Vault'
+                  : 'Modular Track Engine • Upcoming Course'}
               </div>
-              <p className="max-w-2xl text-sm leading-[22px] text-[#9B96A8]">
+              <p className="max-w-2xl text-sm leading-[22px] text-[var(--cwk-ink)]/80">
                 {isLive
                   ? 'The 10-chapter SciPy curriculum, live Pyodide Web Worker runner, Split/Guide/Deck lesson views, and Mistakes Vault drills plug directly into this workspace shell.'
                   : `${track.shortTitle} (${track.moduleCount} modules) is registered in the modular track architecture and will use the shared studio engine.`}
               </p>
             </div>
-            <span className="rounded-full border border-[#322F3D] bg-[#191720] px-3 py-1 font-mono text-xs text-[#F8F7FA]">
+            <span className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/85 px-3.5 py-1 font-mono text-xs font-medium text-[var(--cwk-ink)]">
               {track.moduleCount} Modules
             </span>
           </div>

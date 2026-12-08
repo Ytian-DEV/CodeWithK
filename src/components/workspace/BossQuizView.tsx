@@ -183,14 +183,14 @@ export const BossQuizView: React.FC = () => {
             <button
               type="button"
               onClick={() => startQuiz('untimed')}
-              className="cursor-pointer rounded-full bg-[#14101A] px-6 py-3 text-[13px] font-semibold text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
+              className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-6 py-3 text-[13px] font-semibold text-[var(--cwk-ink)] transition-colors hover:border-[var(--cwk-border-strong)]"
             >
               Start Practice Mode (Untimed) →
             </button>
             <button
               type="button"
               onClick={() => startQuiz('timed')}
-              className="cursor-pointer rounded-full bg-[#F6A9C6] px-6 py-3 text-[13px] font-semibold text-[#14101A] transition-all hover:brightness-95"
+              className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
             >
               Start Exam Mode (20:00 Timer) →
             </button>
@@ -211,7 +211,7 @@ export const BossQuizView: React.FC = () => {
   if (phase === 'results' && lastResult) {
     return (
       <div className="mx-auto flex w-full max-w-[900px] flex-col gap-6 py-2">
-        <section className="rounded-[16px] border border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA] sm:p-8">
+        <section className="cwk-art-peach rounded-[22px] border border-[var(--cwk-border)] p-6 text-[var(--cwk-ink)] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-2">
               <StatPill
@@ -221,7 +221,7 @@ export const BossQuizView: React.FC = () => {
               <h1 className="font-display text-3xl font-bold">
                 Score: {lastResult.score} / {lastResult.total} ({lastResult.pct}%)
               </h1>
-              <p className="text-sm text-[#9B96A8]">
+              <p className="text-sm text-[var(--cwk-ink)]/80">
                 {lastResult.passed
                   ? `You passed the SciPy Track Final Assessment${lastResult.xpAwarded > 0 ? ` and earned +${lastResult.xpAwarded} XP` : ''}.`
                   : 'Review the missed explanations below and retake whenever ready.'}
@@ -232,7 +232,7 @@ export const BossQuizView: React.FC = () => {
               {lastResult.certificate && (
                 <Link
                   to={`/verify/${lastResult.certificate.verificationCode}`}
-                  className="rounded-full bg-[#F6A9C6] px-5 py-2.5 text-xs font-semibold text-[#14101A] hover:brightness-95"
+                  className="rounded-full bg-[var(--cwk-accent)] px-5 py-2.5 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
                 >
                   Open Verified Diploma ({lastResult.certificate.verificationCode}) →
                 </Link>
@@ -240,7 +240,7 @@ export const BossQuizView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPhase('preflight')}
-                className="cursor-pointer rounded-full border border-[#322F3D] bg-[#191720] px-5 py-2.5 text-xs font-semibold text-[#F8F7FA]"
+                className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-5 py-2.5 text-xs font-semibold text-[var(--cwk-ink)]"
               >
                 Retake Assessment
               </button>
@@ -322,7 +322,7 @@ export const BossQuizView: React.FC = () => {
             type="button"
             disabled={submitting}
             onClick={() => void handleSubmitExam()}
-            className="cursor-pointer rounded-full bg-[#F6A9C6] px-4 py-1.5 text-xs font-semibold text-[#14101A] hover:brightness-95"
+            className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
           >
             Submit Assessment ({answeredCount}/25)
           </button>
@@ -339,9 +339,9 @@ export const BossQuizView: React.FC = () => {
               key={q.id}
               type="button"
               onClick={() => setCurrentIdx(idx)}
-              className={`h-8 w-8 cursor-pointer rounded-[8px] border font-mono text-xs font-semibold transition-colors ${
+              className={`h-8 w-8 cursor-pointer rounded-full border font-mono text-xs font-semibold transition-colors ${
                 isCur
-                  ? 'border-[#F6A9C6] bg-[#F6A9C6] text-[#14101A]'
+                  ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent)] text-[var(--cwk-on-accent)]'
                   : isAnswered
                     ? 'border-[var(--cwk-ink)] bg-[var(--cwk-ink)] text-[var(--cwk-bg)]'
                     : 'border-[var(--cwk-border)] bg-[var(--cwk-surface)] text-[var(--cwk-muted)]'
@@ -374,9 +374,9 @@ export const BossQuizView: React.FC = () => {
                 key={idx}
                 type="button"
                 onClick={() => setAnswers((prev) => ({ ...prev, [activeQ.id]: idx }))}
-                className={`flex cursor-pointer items-center gap-3 rounded-[10px] border px-4 py-3 text-left text-[13px] transition-colors ${
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left text-[13px] transition-colors ${
                   selected
-                    ? 'border-[#F6A9C6] bg-[var(--cwk-pink-soft)] font-semibold text-[var(--cwk-ink)]'
+                    ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent-soft)] font-semibold text-[var(--cwk-ink)]'
                     : 'border-[var(--cwk-border)] bg-[var(--cwk-elevated)] text-[var(--cwk-ink)] hover:border-[var(--cwk-border-strong)]'
                 }`}
               >
@@ -403,7 +403,7 @@ export const BossQuizView: React.FC = () => {
             <button
               type="button"
               onClick={() => setCurrentIdx((i) => Math.min(SCIPY_BOSS_QUIZ.length - 1, i + 1))}
-              className="cursor-pointer rounded-[8px] bg-[#14101A] px-5 py-2 text-xs font-semibold text-[#F8F7FA]"
+              className="cursor-pointer rounded-full bg-[var(--cwk-ink)] px-5 py-2 text-xs font-semibold text-[var(--cwk-bg)]"
             >
               Next Question →
             </button>
@@ -412,7 +412,7 @@ export const BossQuizView: React.FC = () => {
               type="button"
               disabled={submitting}
               onClick={() => void handleSubmitExam()}
-              className="cursor-pointer rounded-[8px] bg-[#F6A9C6] px-5 py-2 text-xs font-semibold text-[#14101A]"
+              className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm"
             >
               Finish &amp; Grade Assessment →
             </button>

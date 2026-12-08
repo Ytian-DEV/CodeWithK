@@ -4,6 +4,7 @@ import { useUiStore } from '@/store/useUiStore';
 
 const SHORTCUTS = [
   { keys: '?', desc: 'Toggle Keyboard Shortcuts' },
+  { keys: 'Ctrl / ⌘ + K', desc: 'Search courses on Dashboard' },
   { keys: 'Ctrl / ⌘ + Enter', desc: 'Run Python in Pyodide Studio' },
   { keys: '← / →', desc: 'Previous / Next card in Deck Mode' },
   { keys: '1 / 2 / 3', desc: 'Switch Guide / Deck / Split Studio' },
@@ -46,19 +47,20 @@ export const ShortcutsModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="shortcuts-title"
       onClick={() => setShortcutsOpen(false)}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA]"
+        style={{ boxShadow: 'var(--cwk-card-shadow)' }}
+        className="w-full max-w-md rounded-[24px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 text-[var(--cwk-ink)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#9B96A8]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-accent-ink)]">
               Workspace Controls
             </p>
             <h2 id="shortcuts-title" className="font-display text-xl font-bold">
@@ -69,17 +71,17 @@ export const ShortcutsModal: React.FC = () => {
             type="button"
             onClick={() => setShortcutsOpen(false)}
             aria-label="Close shortcuts dialog"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#22202B] bg-[#191720] text-[#9B96A8] hover:text-[#F8F7FA] cursor-pointer"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="divide-y divide-[#22202B] rounded-xl border border-[#22202B] bg-[#09080C]">
+        <div className="divide-y divide-[var(--cwk-border)] rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)]">
           {SHORTCUTS.map((item) => (
             <div key={item.keys} className="flex items-center justify-between px-4 py-3 text-[13px]">
-              <span className="text-[#9B96A8]">{item.desc}</span>
-              <kbd className="rounded-md border border-[#322F3D] bg-[#191720] px-2 py-0.5 font-mono text-[11px] text-[#F6A9C6]">
+              <span className="text-[var(--cwk-muted)]">{item.desc}</span>
+              <kbd className="rounded-full border border-[var(--cwk-border-strong)] bg-[var(--cwk-surface)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--cwk-accent-ink)]">
                 {item.keys}
               </kbd>
             </div>

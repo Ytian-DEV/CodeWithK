@@ -58,7 +58,7 @@ export const MistakesVaultView: React.FC = () => {
 
                 <Link
                   to={`/tracks/scipy/lesson/${chapterIdGuess}`}
-                  className="shrink-0 rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-xs font-semibold text-[#14101A] transition-all hover:brightness-95"
+                  className="shrink-0 rounded-full bg-[var(--cwk-accent)] px-4 py-2 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
                 >
                   Retry in Lesson →
                 </Link>
