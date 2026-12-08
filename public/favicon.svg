@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CodeWithK App Icon and Favicon">
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#09080C" stroke="#272233" stroke-width="4" />
+  <g transform="translate(14.4, 33) scale(0.62)">
+    <path fill="#F6A9C6" fill-rule="evenodd" d="M 26 10 L 55 10 L 35 90 L 26 90 C 12 90 6 84 6 70 L 6 30 C 6 16 12 10 26 10 Z M 30 34 L 14 50 L 30 66 L 34.5 61.5 L 23 50 L 34.5 38.5 Z" />
+    <path fill="#FBF9FC" fill-rule="evenodd" d="M 65 10 L 134 10 C 148 10 154 16 154 30 L 154 70 C 154 84 148 90 134 90 L 45 90 Z M 89.9 41.5 A 15.5 15.5 0 1 0 89.9 61.5 L 84.1 56.6 A 8 8 0 1 1 84.1 46.4 Z M 95 28 L 102.5 28 L 102.5 48.5 L 112 37 L 120.5 37 L 108 50.5 L 121 66 L 112 66 L 102.5 54 L 102.5 66 L 95 66 Z M 130 34 L 146 50 L 130 66 L 125.5 61.5 L 137 50 L 125.5 38.5 Z" />
+  </g>
+</svg>
