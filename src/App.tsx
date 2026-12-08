@@ -12,6 +12,7 @@ import { LandingPage } from '@/pages/LandingPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { TrackPlaceholderPage } from '@/pages/TrackPlaceholderPage';
+import { TrackWorkspacePage } from '@/pages/TrackWorkspacePage';
 import { useAuthStore } from '@/store/useAuthStore';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -62,6 +63,14 @@ export function App() {
           element={
             <ProtectedRoute>
               <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tracks/scipy/*"
+          element={
+            <ProtectedRoute>
+              <TrackWorkspacePage />
             </ProtectedRoute>
           }
         />

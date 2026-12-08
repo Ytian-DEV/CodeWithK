@@ -1,0 +1,612 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Bookmark, HelpCircle, Menu, X } from 'lucide-react';
+import { LogoMark } from '@/components/ui/LogoMark';
+import { MasteryRing } from '@/components/ui/MasteryRing';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { ConstantsUnitConverter } from '@/components/visualizers/ConstantsUnitConverter';
+import { OptimizerVisualizer } from '@/components/visualizers/OptimizerVisualizer';
+import { SparseMatrixVisualizer } from '@/components/visualizers/SparseMatrixVisualizer';
+import { ChallengeCard } from '@/components/workspace/ChallengeCard';
+import { DeckModeView } from '@/components/workspace/DeckModeView';
+import { MistakesVaultView } from '@/components/workspace/MistakesVaultView';
+import { PyodideEditorPane } from '@/components/workspace/PyodideEditorPane';
+import { PyodideSandboxView } from '@/components/workspace/PyodideSandboxView';
+import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
+import type { VisualizerId } from '@/engine/types';
+import type { LessonViewMode } from '@/lib/dataRepo';
+import { usePageMeta } from '@/lib/usePageMeta';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useProgressStore } from '@/store/useProgressStore';
+import { useUiStore } from '@/store/useUiStore';
+import { getSciPyChapter, isSciPyChapterLive } from '@/tracks/scipy';
+
+function renderVisualizer(id: VisualizerId) {
+  if (id === 'constants') return <ConstantsUnitConverter />;
+  if (id === 'optimizer') return <OptimizerVisualizer />;
+  return <SparseMatrixVisualizer />;
+}
+
+export const TrackWorkspacePage: React.FC = () => {
+  const { '*': splat = '' } = useParams<{ '*': string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const profile = useAuthStore((s) => s.profile);
+  const {
+    lessonProgress,
+    mistakes,
+    bookmarks,
+    completedChallengeIds,
+    saveLessonProgress,
+    toggleBookmark,
+  } = useProgressStore();
+  const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
+
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<LessonViewMode>(profile?.preferredView ?? 'split');
+
+  const routeTool: 'lesson' | 'lab' | 'mistakes' | 'deck' = useMemo(() => {
+    if (splat === 'lab' || location.pathname.endsWith('/lab')) return 'lab';
+    if (splat === 'mistakes' || location.pathname.endsWith('/mistakes')) return 'mistakes';
+    if (splat === 'deck' || location.pathname.endsWith('/deck')) return 'deck';
+    return 'lesson';
+  }, [splat, location.pathname]);
+
+  const requestedChapterSlug = useMemo(() => {
+    if (splat.startsWith('lesson/')) return splat.replace('lesson/', '');
+    if (splat.startsWith('chapters/')) return splat.replace('chapters/', '');
+    return 'scipy-01';
+  }, [splat]);
+
+  const chapterMeta = useMemo(
+    () =>
+      SCIPY_CHAPTERS.find(
+        (c) => c.id === requestedChapterSlug || c.slug === requestedChapterSlug,
+      ) ?? SCIPY_CHAPTERS[0],
+    [requestedChapterSlug],
+  );
+
+  const chapterLive = isSciPyChapterLive(chapterMeta.id);
+  const chapter = useMemo(() => getSciPyChapter(chapterMeta.id), [chapterMeta.id]);
+
+  const effectiveViewMode: LessonViewMode = routeTool === 'deck' ? 'deck' : viewMode;
+
+  usePageMeta(
+    routeTool === 'lab'
+      ? 'Pyodide Lab — CodeWithK'
+      : routeTool === 'mistakes'
+        ? 'Mistakes Vault — CodeWithK'
+        : `${chapterMeta.title} — SciPy Studio | CodeWithK`,
+  );
+
+  useEffect(() => {
+    if (routeTool !== 'lesson') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === '1') setViewMode('guide');
+      if (e.key === '2') setViewMode('deck');
+      if (e.key === '3') setViewMode('split');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [routeTool]);
+
+  const chapterChallenges = useMemo(
+    () =>
+      chapter.blocks
+        .filter((b): b is Extract<typeof b, { type: 'challenge' }> => b.type === 'challenge')
+        .map((b) => b.challenge),
+    [chapter],
+  );
+
+  const syncChapterMastery = async () => {
+    if (!profile?.id || !chapterLive || chapterChallenges.length === 0) return;
+    const solved = useProgressStore.getState().completedChallengeIds;
+    const solvedInCh = chapterChallenges.filter((c) => solved.includes(c.id)).length;
+    const pct = Math.round((solvedInCh / chapterChallenges.length) * 100);
+    await saveLessonProgress(profile.id, {
+      trackId: 'scipy',
+      chapterId: chapter.id,
+      currentStep: solvedInCh,
+      totalSteps: chapterChallenges.length,
+      masteryPct: pct,
+      completed: solvedInCh >= chapterChallenges.length,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const openMistakesCount = mistakes.filter((m) => !m.resolved).length;
+  const completedChaptersCount = lessonProgress.filter((l) => l.completed).length;
+  const trackPct = Math.round((completedChaptersCount / SCIPY_CHAPTERS.length) * 100);
+  const totalXp = profile?.totalXp ?? 0;
+
+  const isBookmarked = bookmarks.some(
+    (b) => b.trackId === 'scipy' && b.chapterId === chapterMeta.id,
+  );
+
+  const handleBookmarkToggle = async () => {
+    if (!profile?.id) return;
+    await toggleBookmark(profile.id, {
+      trackId: 'scipy',
+      chapterId: chapterMeta.id,
+      chapterTitle: `${String(chapterMeta.order).padStart(2, '0')} ${chapterMeta.title}`,
+      blockId: 'chapter',
+    });
+  };
+
+  const renderRailContent = () => (
+    <div className="flex h-full flex-col justify-between gap-6">
+      <div className="space-y-5">
+        <div className="space-y-2 px-1">
+          <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#9B96A8]">
+            <span>Track #1: SciPy</span>
+            <span>{completedChaptersCount}/10</span>
+          </div>
+          <div className="h-1 w-full overflow-hidden rounded-full bg-[#22202B]">
+            <div className="h-full rounded-full bg-[#F6A9C6]" style={{ width: `${trackPct}%` }} />
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <p className="px-2 font-mono text-[10px] uppercase tracking-wider text-[#676275]">
+            Core Lessons (10)
+          </p>
+          {SCIPY_CHAPTERS.map((ch) => {
+            const pct = lessonProgress.find((p) => p.chapterId === ch.id)?.masteryPct ?? 0;
+            const active = routeTool === 'lesson' && chapterMeta.id === ch.id;
+            const live = isSciPyChapterLive(ch.id);
+
+            return (
+              <Link
+                key={ch.id}
+                to={`/tracks/scipy/lesson/${ch.id}`}
+                onClick={() => setMobileDrawerOpen(false)}
+                className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs transition-colors ${
+                  active
+                    ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
+                    : live
+                      ? 'font-medium text-[#9B96A8] hover:text-[#F8F7FA]'
+                      : 'font-medium text-[#676275] hover:text-[#9B96A8]'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <MasteryRing percent={pct} size={18} strokeWidth={2.2} />
+                  <span className="truncate">
+                    {String(ch.order).padStart(2, '0')} {ch.title}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="space-y-1 border-t border-[#22202B] pt-4">
+          <p className="px-2 font-mono text-[10px] uppercase tracking-wider text-[#676275]">
+            Mastery Tools
+          </p>
+          <Link
+            to="/tracks/scipy/lab"
+            onClick={() => setMobileDrawerOpen(false)}
+            className={`block rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+              routeTool === 'lab'
+                ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
+                : 'text-[#9B96A8] hover:text-[#F8F7FA]'
+            }`}
+          >
+            Pyodide Lab
+          </Link>
+          <Link
+            to="/tracks/scipy/mistakes"
+            onClick={() => setMobileDrawerOpen(false)}
+            className={`flex items-center justify-between rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+              routeTool === 'mistakes'
+                ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
+                : 'text-[#9B96A8] hover:text-[#F8F7FA]'
+            }`}
+          >
+            <span>Mistakes Vault</span>
+            {openMistakesCount > 0 && (
+              <span className="rounded-full bg-[#F6A9C6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#14101A]">
+                {openMistakesCount}
+              </span>
+            )}
+          </Link>
+          <Link
+            to="/tracks/scipy/deck"
+            onClick={() => setMobileDrawerOpen(false)}
+            className={`block rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+              routeTool === 'deck'
+                ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
+                : 'text-[#9B96A8] hover:text-[#F8F7FA]'
+            }`}
+          >
+            Flashcard Deck
+          </Link>
+        </div>
+      </div>
+
+      <div className="px-2 font-mono text-[11px] text-[#676275]">
+        Ch. 01–05 Active &bull; Ch. 06–10 Next
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-[#111015]">
+      {/* Top Workspace Utility Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#22202B] bg-[#111015] px-4 py-2.5 text-[#F8F7FA]">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(true)}
+            aria-label="Open chapter menu"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#22202B] bg-[#191720] text-[#F8F7FA] lg:hidden"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+
+          <Link to="/hub" className="inline-flex items-center">
+            <LogoMark variant="dark" size="sm" />
+          </Link>
+
+          <Link
+            to="/hub"
+            className="rounded-full border border-[#22202B] bg-[#191720] px-3 py-1 text-xs font-semibold text-[#F8F7FA] transition-colors hover:border-[#322F3D]"
+          >
+            ← Hub
+          </Link>
+
+          <span className="hidden font-mono text-xs text-[#9B96A8] sm:inline">
+            {routeTool === 'lab'
+              ? 'SciPy / Pyodide Lab'
+              : routeTool === 'mistakes'
+                ? 'SciPy / Mistakes Vault'
+                : `SciPy / ${String(chapterMeta.order).padStart(2, '0')} ${chapterMeta.title}`}
+          </span>
+        </div>
+
+        {/* Center 3-Mode Switcher */}
+        {(routeTool === 'lesson' || routeTool === 'deck') && chapterLive && (
+          <div className="flex items-center gap-1 rounded-full border border-[#22202B] bg-[#0B0A0F] p-1">
+            {(
+              [
+                { id: 'guide', label: 'Guide' },
+                { id: 'deck', label: 'Deck' },
+                { id: 'split', label: 'Split Studio' },
+              ] as const
+            ).map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => {
+                  setViewMode(mode.id);
+                  if (routeTool === 'deck' && mode.id !== 'deck') {
+                    navigate(`/tracks/scipy/lesson/${chapter.id}`);
+                  }
+                }}
+                className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                  effectiveViewMode === mode.id
+                    ? 'bg-[#2A2736] text-[#F8F7FA]'
+                    : 'text-[#9B96A8] hover:text-[#F8F7FA]'
+                }`}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
+          {routeTool === 'lesson' && chapterLive && (
+            <button
+              type="button"
+              onClick={() => void handleBookmarkToggle()}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                isBookmarked
+                  ? 'border-[#F6A9C6] bg-[#241922] text-[#F6A9C6]'
+                  : 'border-[#22202B] bg-[#191720] text-[#9B96A8] hover:text-[#F8F7FA]'
+              }`}
+            >
+              <Bookmark className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShortcutsOpen(true)}
+            aria-label="Keyboard shortcuts"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#22202B] bg-[#191720] text-[#9B96A8] hover:text-[#F8F7FA]"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </button>
+
+          <ThemeToggle className="border-[#22202B] bg-[#191720] text-[#9B96A8]" />
+
+          {totalXp > 0 && (
+            <span className="rounded-full border border-[#614716] bg-[#261D0F] px-3 py-1 font-mono text-xs text-[#FEF3C7]">
+              {totalXp.toLocaleString()} XP
+            </span>
+          )}
+        </div>
+      </header>
+
+      {/* Main Split Frame */}
+      <div className="flex min-h-0 flex-1">
+        {/* Desktop Chapter Rail */}
+        <aside className="hidden w-[248px] shrink-0 border-r border-[#22202B] bg-[#111015] p-3 lg:block">
+          {renderRailContent()}
+        </aside>
+
+        {/* Mobile Drawer */}
+        {mobileDrawerOpen && (
+          <div
+            className="fixed inset-0 z-40 flex bg-black/75 lg:hidden"
+            onClick={() => setMobileDrawerOpen(false)}
+          >
+            <aside
+              className="flex h-full w-[272px] flex-col border-r border-[#22202B] bg-[#111015] p-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <LogoMark variant="dark" showWordmark size="sm" />
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  aria-label="Close chapter menu"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#22202B] text-[#9B96A8]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto">{renderRailContent()}</div>
+            </aside>
+          </div>
+        )}
+
+        {/* Inner Workspace Stage */}
+        <div className="min-w-0 flex-1 p-2 sm:p-3">
+          <main className="min-h-full w-full rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-7">
+            {routeTool === 'lab' ? (
+              <PyodideSandboxView />
+            ) : routeTool === 'mistakes' ? (
+              <MistakesVaultView />
+            ) : !chapterLive ? (
+              <div className="mx-auto my-8 max-w-xl rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-8 text-center">
+                <p className="font-mono text-xs uppercase tracking-wider text-[var(--cwk-pink-ink)]">
+                  Chapter {String(chapterMeta.order).padStart(2, '0')} &bull; Next Milestone
+                </p>
+                <h1 className="mt-2 font-display text-2xl font-bold">{chapterMeta.title}</h1>
+                <p className="mt-2 text-sm text-[var(--cwk-muted)]">
+                  Chapters 1–5 are live right now with interactive visualizers and real Pyodide
+                  labs. Chapters 6–10 and the 25-question Boss Assessment ship in Milestone 3.
+                </p>
+                <div className="mt-5 flex justify-center gap-3">
+                  <Link
+                    to="/tracks/scipy/lesson/scipy-05"
+                    className="rounded-full bg-[#F6A9C6] px-5 py-2 text-xs font-semibold text-[#14101A]"
+                  >
+                    Open Ch. 05 Sparse Data →
+                  </Link>
+                </div>
+              </div>
+            ) : effectiveViewMode === 'deck' ? (
+              <DeckModeView
+                chapter={chapter}
+                onSwitchToSplit={() => {
+                  setViewMode('split');
+                  if (routeTool === 'deck') {
+                    navigate(`/tracks/scipy/lesson/${chapter.id}`);
+                  }
+                }}
+              />
+            ) : effectiveViewMode === 'guide' ? (
+              <article className="mx-auto max-w-[780px] space-y-6">
+                <header className="space-y-2 border-b border-[var(--cwk-border)] pb-5">
+                  <div className="font-mono text-xs text-[var(--cwk-muted)]">
+                    CHAPTER {String(chapter.order).padStart(2, '0')} &nbsp;&bull;&nbsp;{' '}
+                    {chapter.estimatedMinutes} MIN &nbsp;&bull;&nbsp; {completedChallengeIds.length} total solved
+                  </div>
+                  <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                    {chapter.title}
+                  </h1>
+                  <p className="text-base leading-relaxed text-[var(--cwk-muted)]">
+                    {chapter.subtitle}
+                  </p>
+                </header>
+
+                {chapter.blocks.map((block) => {
+                  if (block.type === 'concept') {
+                    return (
+                      <section key={block.id} className="space-y-3">
+                        <h2 className="font-display text-xl font-bold">{block.title}</h2>
+                        {block.body.map((p, i) => (
+                          <p key={i} className="text-sm leading-[24px] text-[var(--cwk-muted)]">
+                            {p}
+                          </p>
+                        ))}
+                        {block.bullets && (
+                          <ul className="space-y-1.5 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 text-xs leading-relaxed text-[var(--cwk-ink)]">
+                            {block.bullets.map((b, i) => (
+                              <li key={i} className="flex gap-2">
+                                <span className="font-mono text-[var(--cwk-pink-ink)]">&bull;</span>
+                                <span>{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </section>
+                    );
+                  }
+                  if (block.type === 'refresher') {
+                    return (
+                      <section
+                        key={block.id}
+                        className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
+                      >
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
+                          {block.label}
+                        </p>
+                        <h3 className="mt-1 font-display text-base font-bold">{block.title}</h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[var(--cwk-muted)]">
+                          {block.body}
+                        </p>
+                        {block.code && (
+                          <pre className="mt-3 overflow-x-auto rounded-[8px] border border-[#22202B] bg-[#0B0A0F] p-3 font-mono text-xs text-[#E6E2EA]">
+                            {block.code}
+                          </pre>
+                        )}
+                      </section>
+                    );
+                  }
+                  if (block.type === 'formula') {
+                    return (
+                      <section
+                        key={block.id}
+                        className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
+                      >
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-pink-ink)]">
+                          {block.label}
+                        </p>
+                        <div className="mt-2 font-mono text-sm font-bold text-[var(--cwk-ink)]">
+                          {block.expression}
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[var(--cwk-muted)]">
+                          {block.explanation}
+                        </p>
+                      </section>
+                    );
+                  }
+                  if (block.type === 'visualizer') {
+                    return <div key={block.id}>{renderVisualizer(block.visualizerId)}</div>;
+                  }
+                  if (block.type === 'challenge') {
+                    return (
+                      <ChallengeCard
+                        key={block.id}
+                        trackId="scipy"
+                        chapterId={chapter.id}
+                        chapterTitle={`${String(chapter.order).padStart(2, '0')} ${chapter.title}`}
+                        challenge={block.challenge}
+                        onAttemptCompleted={() => void syncChapterMastery()}
+                      />
+                    );
+                  }
+                  return null;
+                })}
+              </article>
+            ) : (
+              /* Split Studio (Figma 17:121 Layout) */
+              <div className="grid items-start gap-6 xl:grid-cols-12">
+                {/* Left Column: Lesson Editorial + Refresher + Challenges */}
+                <div className="space-y-5 xl:col-span-6">
+                  <header className="space-y-2">
+                    <div className="font-mono text-xs text-[var(--cwk-muted)]">
+                      CHAPTER {String(chapter.order).padStart(2, '0')} &nbsp;&bull;&nbsp;{' '}
+                      {chapter.estimatedMinutes} MIN
+                    </div>
+                    <h1 className="font-display text-3xl font-bold tracking-tight">
+                      {chapter.title}
+                    </h1>
+                    <p className="text-sm leading-[22px] text-[var(--cwk-muted)]">
+                      {chapter.subtitle}
+                    </p>
+                  </header>
+
+                  {chapter.blocks.map((block) => {
+                    if (block.type === 'concept') {
+                      return (
+                        <section key={block.id} className="space-y-2.5">
+                          <h2 className="font-display text-lg font-bold">{block.title}</h2>
+                          {block.body.map((p, i) => (
+                            <p key={i} className="text-sm leading-[22px] text-[var(--cwk-muted)]">
+                              {p}
+                            </p>
+                          ))}
+                          {block.bullets && (
+                            <ul className="space-y-1.5 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 text-xs leading-relaxed">
+                              {block.bullets.map((b, i) => (
+                                <li key={i} className="flex gap-2">
+                                  <span className="font-mono text-[var(--cwk-pink-ink)]">&bull;</span>
+                                  <span>{b}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </section>
+                      );
+                    }
+                    if (block.type === 'refresher') {
+                      return (
+                        <section
+                          key={block.id}
+                          className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
+                        >
+                          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
+                            {block.label}
+                          </p>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--cwk-muted)]">
+                            {block.body}
+                          </p>
+                          {block.code && (
+                            <pre className="mt-2.5 overflow-x-auto rounded-[8px] border border-[#22202B] bg-[#0B0A0F] p-3 font-mono text-xs text-[#E6E2EA]">
+                              {block.code}
+                            </pre>
+                          )}
+                        </section>
+                      );
+                    }
+                    if (block.type === 'formula') {
+                      return (
+                        <section
+                          key={block.id}
+                          className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
+                        >
+                          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-pink-ink)]">
+                            {block.label}
+                          </p>
+                          <div className="mt-1.5 font-mono text-xs font-bold text-[var(--cwk-ink)]">
+                            {block.expression}
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-[var(--cwk-muted)]">
+                            {block.explanation}
+                          </p>
+                        </section>
+                      );
+                    }
+                    if (block.type === 'challenge') {
+                      return (
+                        <ChallengeCard
+                          key={block.id}
+                          trackId="scipy"
+                          chapterId={chapter.id}
+                          chapterTitle={`${String(chapter.order).padStart(2, '0')} ${chapter.title}`}
+                          challenge={block.challenge}
+                          onAttemptCompleted={() => void syncChapterMastery()}
+                        />
+                      );
+                    }
+                    return null;
+                  })}
+                </div>
+
+                {/* Right Column: Interactive Visualizer + Live Pyodide Console */}
+                <div className="space-y-5 xl:sticky xl:top-4 xl:col-span-6">
+                  {chapter.visualizerId && renderVisualizer(chapter.visualizerId)}
+                  <PyodideEditorPane
+                    key={chapter.id}
+                    initialCode={chapter.starterLabCode}
+                    heightClass="min-h-[210px]"
+                  />
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+};
