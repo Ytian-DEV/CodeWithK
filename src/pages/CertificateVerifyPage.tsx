@@ -248,7 +248,7 @@ export const CertificateVerifyPage: React.FC = () => {
       </header>
 
       {/* Full-Viewport Silk White Stage */}
-      <main className="mx-2 mb-2 flex flex-1 flex-col rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3 print:m-0 print:rounded-none print:border-0 print:bg-white">
+      <main id="main-content" className="mx-2 mb-2 flex flex-1 flex-col rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3 print:m-0 print:rounded-none print:border-0 print:bg-white">
         <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:p-0">
           {loading ? (
             <div className="space-y-4 py-6">

@@ -158,7 +158,10 @@ export const PyodideEditorPane: React.FC<PyodideEditorPaneProps> = ({
         className={`w-full resize-y rounded-[10px] border border-[#22202B] bg-[#0B0A0F] p-3.5 font-mono text-xs leading-5 text-[#F8F7FA] focus:border-[#F6A9C6] focus:outline-none ${heightClass}`}
       />
 
-      <div className="rounded-[10px] border border-[#22202B] bg-[#0B0A0F] px-3.5 py-3 font-mono text-xs">
+      <div
+        aria-live="polite"
+        className="rounded-[10px] border border-[#22202B] bg-[#0B0A0F] px-3.5 py-3 font-mono text-xs"
+      >
         <div className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-wider text-[#676275]">
           <span>{output?.stderr ? 'STDERR' : 'STDOUT'}</span>
           {output && (

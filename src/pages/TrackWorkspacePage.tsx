@@ -129,10 +129,15 @@ export const TrackWorkspacePage: React.FC = () => {
       if (e.key === '1') setViewMode('guide');
       if (e.key === '2') setViewMode('deck');
       if (e.key === '3') setViewMode('split');
+      if (e.key.toLowerCase() === 'b' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        void handleBookmarkToggle();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [routeTool]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeTool, chapterMeta.id, profile?.id, bookmarks]);
 
   const chapterChallenges = useMemo(
     () =>
@@ -428,7 +433,7 @@ export const TrackWorkspacePage: React.FC = () => {
         )}
 
         <div className="min-w-0 flex-1 p-2 sm:p-3">
-          <main className="min-h-full w-full rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-7">
+          <main id="main-content" className="min-h-full w-full rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-7">
             {routeTool === 'lab' ? (
               <PyodideSandboxView />
             ) : routeTool === 'exercises' ? (

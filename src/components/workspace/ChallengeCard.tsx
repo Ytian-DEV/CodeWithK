@@ -214,6 +214,8 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
 
       {feedback && (
         <div
+          role="status"
+          aria-live="polite"
           className={`rounded-[10px] border px-4 py-3 text-xs leading-relaxed ${
             feedback.passed
               ? 'border-[#1F5C46] bg-[#0E261E] text-[#D1FAE5]'

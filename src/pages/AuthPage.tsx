@@ -193,7 +193,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       </aside>
 
       {/* Right Silk White Form Stage */}
-      <main className="flex flex-col justify-between bg-[#FAF9FB] p-6 text-[#14101A] sm:p-10 lg:col-span-7 lg:p-12">
+      <main id="main-content" className="flex flex-col justify-between bg-[#FAF9FB] p-6 text-[#14101A] sm:p-10 lg:col-span-7 lg:p-12">
         <div className="flex items-center justify-end gap-2 text-xs text-[#5D5768]">
           <span>{isSignIn ? "Don't have an account?" : 'Already have an account?'}</span>
           <Link

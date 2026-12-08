@@ -1,0 +1,44 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#111015" />
+  <rect x="24" y="24" width="1152" height="582" rx="24" fill="#FAF9FB" stroke="#E6E2EA" stroke-width="2" />
+
+  <!-- Official 06 Split Keycap (</ck>) Light Mark scaled 0.65 at (92, 96) -->
+  <g transform="translate(92, 96) scale(0.65)">
+    <path
+      fill="#F28CB4"
+      fill-rule="evenodd"
+      d="M 26 10 L 55 10 L 35 90 L 26 90 C 12 90 6 84 6 70 L 6 30 C 6 16 12 10 26 10 Z M 30 34 L 14 50 L 30 66 L 34.5 61.5 L 23 50 L 34.5 38.5 Z"
+    />
+    <path
+      fill="#14101A"
+      fill-rule="evenodd"
+      d="M 65 10 L 134 10 C 148 10 154 16 154 30 L 154 70 C 154 84 148 90 134 90 L 45 90 Z M 89.9 41.5 A 15.5 15.5 0 1 0 89.9 61.5 L 84.1 56.6 A 8 8 0 1 1 84.1 46.4 Z M 95 28 L 102.5 28 L 102.5 48.5 L 112 37 L 120.5 37 L 108 50.5 L 121 66 L 112 66 L 102.5 54 L 102.5 66 L 95 66 Z M 130 34 L 146 50 L 130 66 L 125.5 61.5 L 137 50 L 125.5 38.5 Z"
+    />
+  </g>
+
+  <text x="216" y="140" fill="#14101A" font-family="Space Grotesk, Inter, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.8">
+    CodeWithK
+  </text>
+
+  <rect x="92" y="218" width="224" height="36" rx="18" fill="#0E261E" stroke="#1F5C46" stroke-width="1.5" />
+  <circle cx="114" cy="236" r="5" fill="#34D399" />
+  <text x="128" y="241" fill="#D1FAE5" font-family="Inter, sans-serif" font-size="14" font-weight="600">
+    Track #1: SciPy Live
+  </text>
+
+  <text x="92" y="330" fill="#14101A" font-family="Space Grotesk, Inter, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.6">
+    Learn to think in code—
+  </text>
+  <text x="92" y="400" fill="#14101A" font-family="Space Grotesk, Inter, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.6">
+    not just prompt it.
+  </text>
+
+  <text x="92" y="468" fill="#5D5768" font-family="Inter, sans-serif" font-size="22" font-weight="400">
+    Interactive Scientific Python &amp; CS Mastery Studio • Pyodide WASM • Verified Diplomas
+  </text>
+
+  <rect x="92" y="514" width="380" height="44" rx="22" fill="#14101A" />
+  <text x="282" y="542" text-anchor="middle" fill="#F8F7FA" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600">
+    10 Core Chapters • 17 Modules Free
+  </text>
+</svg>
