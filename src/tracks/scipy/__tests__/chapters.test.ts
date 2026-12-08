@@ -4,20 +4,21 @@ import {
   getSciPyChapter,
   isSciPyChapterLive,
 } from '@/tracks/scipy';
+import { SCIPY_BOSS_QUIZ } from '@/tracks/scipy/bossQuiz';
 
-describe('SciPy Chapters 1-5 Curriculum Engine', () => {
-  it('registers chapters 1 through 5 cleanly in order with starter Python labs', () => {
-    expect(SCIPY_CHAPTER_CONTENT).toHaveLength(5);
+describe('SciPy Full 10-Chapter Curriculum & 25Q Boss Quiz', () => {
+  it('registers all 10 chapters cleanly in order with starter Python labs', () => {
+    expect(SCIPY_CHAPTER_CONTENT).toHaveLength(10);
     SCIPY_CHAPTER_CONTENT.forEach((ch, idx) => {
+      const padded = String(idx + 1).padStart(2, '0');
       expect(ch.order).toBe(idx + 1);
-      expect(ch.id).toBe(`scipy-0${idx + 1}`);
+      expect(ch.id).toBe(`scipy-${padded}`);
       expect(ch.starterLabCode.trim().length).toBeGreaterThan(20);
       expect(isSciPyChapterLive(ch.id)).toBe(true);
     });
-    expect(isSciPyChapterLive('scipy-06')).toBe(false);
   });
 
-  it('includes valid challenges and 3-tier hints in every live chapter', () => {
+  it('includes valid challenges and 3-tier hints across all 10 chapters', () => {
     const challengeIds = new Set<string>();
 
     for (const chapter of SCIPY_CHAPTER_CONTENT) {
@@ -44,9 +45,27 @@ describe('SciPy Chapters 1-5 Curriculum Engine', () => {
     }
   });
 
+  it('provides 25 unique Boss Quiz questions spanning all 10 SciPy chapters', () => {
+    expect(SCIPY_BOSS_QUIZ).toHaveLength(25);
+    const ids = new Set<string>();
+    const coveredChapters = new Set<string>();
+
+    for (const q of SCIPY_BOSS_QUIZ) {
+      expect(ids.has(q.id)).toBe(false);
+      ids.add(q.id);
+      coveredChapters.add(q.chapterId);
+      expect(q.options.length).toBeGreaterThanOrEqual(3);
+      expect(q.correctOptionIndex).toBeGreaterThanOrEqual(0);
+      expect(q.correctOptionIndex).toBeLessThan(q.options.length);
+      expect(q.explanation.length).toBeGreaterThan(10);
+    }
+
+    expect(coveredChapters.size).toBe(10);
+  });
+
   it('resolves chapters by id or slug and falls back to Chapter 1', () => {
     expect(getSciPyChapter('optimizers').id).toBe('scipy-04');
-    expect(getSciPyChapter('scipy-05').slug).toBe('sparse-data');
+    expect(getSciPyChapter('scipy-10').slug).toBe('significance-tests');
     expect(getSciPyChapter('non-existent').id).toBe('scipy-01');
   });
 });
