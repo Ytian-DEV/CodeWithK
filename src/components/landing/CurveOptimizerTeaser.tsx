@@ -1,7 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { StatPill } from '@/components/ui/StatPill';
-import { sfx } from '@/lib/sfx';
-import { useUiStore } from '@/store/useUiStore';
 
 interface DescentPoint {
   x: number;
@@ -62,7 +60,6 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
   onChangeX0,
 }) => {
   const [internalX0, setInternalX0] = useState<number>(-2.4);
-  const sfxEnabled = useUiStore((s) => s.sfxEnabled);
   const svgRef = useRef<SVGSVGElement>(null);
 
   const x0 = controlledX0 ?? internalX0;
@@ -103,7 +100,6 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
     const relX = ((e.clientX - rect.left) / rect.width) * SVG_W;
     const norm = (relX - PAD_X) / (SVG_W - PAD_X * 2);
     const nextX = X_MIN + norm * (X_MAX - X_MIN);
-    sfx.click(sfxEnabled);
     setX0(nextX);
   };
 

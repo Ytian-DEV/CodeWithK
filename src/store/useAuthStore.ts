@@ -108,7 +108,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const bundle = await dataRepo.loadUserBundle(data.user.id, data.user.email ?? email);
     useProgressStore.getState().hydrate(bundle);
     set({ loading: false, isAuthenticated: true, profile: bundle.profile });
-    useUiStore.getState().closeAuthModal();
     return true;
   },
 
@@ -127,7 +126,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const bundle = await dataRepo.loadUserBundle(data.user.id, data.user.email ?? email);
       useProgressStore.getState().hydrate(bundle);
       set({ loading: false, isAuthenticated: true, profile: bundle.profile });
-      useUiStore.getState().closeAuthModal();
       return true;
     }
     set({
@@ -169,7 +167,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isAuthenticated: true,
       profile: bundle.profile,
     });
-    useUiStore.getState().closeAuthModal();
   },
 
   updateProfile: async (patch) => {

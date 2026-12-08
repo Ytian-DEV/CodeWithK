@@ -5,15 +5,11 @@ interface UiState {
   theme: ThemeId;
   sfxEnabled: boolean;
   shortcutsOpen: boolean;
-  authModalOpen: boolean;
-  authModalMode: 'signin' | 'signup';
   setTheme: (theme: ThemeId) => void;
   toggleTheme: () => void;
   setSfxEnabled: (enabled: boolean) => void;
   toggleSfx: () => void;
   setShortcutsOpen: (open: boolean) => void;
-  openAuthModal: (mode?: 'signin' | 'signup') => void;
-  closeAuthModal: () => void;
 }
 
 function getInitialTheme(): ThemeId {
@@ -47,8 +43,6 @@ export const useUiStore = create<UiState>((set) => ({
   theme: initialTheme,
   sfxEnabled: true,
   shortcutsOpen: false,
-  authModalOpen: false,
-  authModalMode: 'signup',
   setTheme: (theme) => {
     applyThemeToDom(theme);
     set({ theme });
@@ -62,6 +56,4 @@ export const useUiStore = create<UiState>((set) => ({
   setSfxEnabled: (sfxEnabled) => set({ sfxEnabled }),
   toggleSfx: () => set((state) => ({ sfxEnabled: !state.sfxEnabled })),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
-  openAuthModal: (mode = 'signup') => set({ authModalOpen: true, authModalMode: mode }),
-  closeAuthModal: () => set({ authModalOpen: false }),
 }));

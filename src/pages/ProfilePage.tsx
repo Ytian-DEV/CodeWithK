@@ -58,13 +58,11 @@ export const ProfilePage: React.FC = () => {
   };
 
   const handleThemeSelect = async (nextTheme: ThemeId) => {
-    sfx.click(sfxEnabled);
     setTheme(nextTheme);
     await updateProfile({ preferredTheme: nextTheme });
   };
 
   const handleViewSelect = async (nextView: LessonViewMode) => {
-    sfx.click(sfxEnabled);
     await updateProfile({ preferredView: nextView });
   };
 
@@ -76,7 +74,6 @@ export const ProfilePage: React.FC = () => {
   };
 
   const handleSignOut = async () => {
-    sfx.click(sfxEnabled);
     await signOut();
     navigate('/');
   };

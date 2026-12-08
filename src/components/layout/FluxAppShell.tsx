@@ -2,10 +2,8 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/ui/LogoMark';
-import { sfx } from '@/lib/sfx';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProgressStore } from '@/store/useProgressStore';
-import { useUiStore } from '@/store/useUiStore';
 
 interface FluxAppShellProps {
   children: React.ReactNode;
@@ -23,7 +21,6 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
 
   const profile = useAuthStore((s) => s.profile);
   const { mistakes, studyPlan, certificates } = useProgressStore();
-  const sfxEnabled = useUiStore((s) => s.sfxEnabled);
 
   const openMistakesCount = mistakes.filter((m) => !m.resolved).length;
   const pace = PACE_CONFIG[studyPlan.paceMode];
@@ -103,10 +100,7 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
             <Link
               key={item.label}
               to={item.to}
-              onClick={() => {
-                sfx.click(sfxEnabled);
-                setMobileOpen(false);
-              }}
+              onClick={() => setMobileOpen(false)}
               className={`flex items-center justify-between gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold leading-[18px] transition-colors ${
                 item.active
                   ? 'bg-[#F8F7FA] text-[#14101A]'
@@ -135,17 +129,11 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
           streak
         </p>
         <div className="h-1 w-full overflow-hidden rounded-full bg-[#D985A7]">
-          <div
-            className="h-full rounded-full bg-[#14101A]"
-            style={{ width: `${pacePct}%` }}
-          />
+          <div className="h-full rounded-full bg-[#14101A]" style={{ width: `${pacePct}%` }} />
         </div>
         <Link
           to="/tracks/scipy/lab"
-          onClick={() => {
-            sfx.click(sfxEnabled);
-            setMobileOpen(false);
-          }}
+          onClick={() => setMobileOpen(false)}
           className="inline-flex w-full items-center justify-center rounded-full bg-[#14101A] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-opacity hover:opacity-90"
         >
           Continue Lab →
@@ -155,46 +143,46 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
   );
 
   return (
-    <div className="min-h-screen bg-[#09080C] p-2 sm:p-4">
-      <div className="mx-auto flex min-h-[calc(100vh-1rem)] max-w-[1440px] flex-col rounded-[24px] bg-[#111015] p-3 sm:min-h-[calc(100vh-2rem)] sm:p-4 lg:flex-row lg:gap-4">
-        {/* Mobile header bar inside Obsidian Shell */}
-        <div className="mb-3 flex items-center justify-between px-1 py-1 lg:hidden">
-          <Link to="/hub" className="inline-flex items-center">
-            <LogoMark variant="dark" showWordmark size="md" />
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation menu"
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#22202B] bg-[#191720] text-[#F8F7FA]"
+    <div className="flex min-h-screen w-full flex-col bg-[#111015] lg:flex-row">
+      {/* Mobile top bar */}
+      <div className="flex items-center justify-between px-4 py-3 lg:hidden">
+        <Link to="/hub" className="inline-flex items-center">
+          <LogoMark variant="dark" showWordmark size="md" />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation menu"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#22202B] bg-[#191720] text-[#F8F7FA]"
+        >
+          <Menu className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Desktop Edge-to-Edge Obsidian Left Rail */}
+      <aside className="hidden w-[240px] shrink-0 bg-[#111015] px-4 py-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        {renderSidebarBody()}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 flex bg-black/75 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        >
+          <aside
+            className="h-full w-[264px] border-r border-[#22202B] bg-[#111015] p-4"
+            onClick={(e) => e.stopPropagation()}
           >
-            <Menu className="h-4 w-4" />
-          </button>
+            {renderSidebarBody()}
+          </aside>
         </div>
+      )}
 
-        {/* Desktop Left Obsidian Rail */}
-        <aside className="hidden w-[232px] shrink-0 px-2 pt-4 pb-2 lg:block">
-          {renderSidebarBody()}
-        </aside>
-
-        {/* Mobile Drawer */}
-        {mobileOpen && (
-          <div
-            className="fixed inset-0 z-40 flex bg-black/75 lg:hidden"
-            onClick={() => setMobileOpen(false)}
-          >
-            <aside
-              className="h-full w-[264px] border-r border-[#22202B] bg-[#111015] p-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {renderSidebarBody()}
-            </aside>
-          </div>
-        )}
-
-        {/* Inner Rounded Viewport */}
-        <main className="min-w-0 flex-1 overflow-x-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-6">
-          {children}
+      {/* Full-Height / Full-Width Inner Rounded Viewport */}
+      <div className="flex min-w-0 flex-1 flex-col p-2 sm:p-3 lg:pl-0">
+        <main className="min-h-full w-full flex-1 overflow-x-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-8">
+          <div className="mx-auto w-full max-w-[1400px]">{children}</div>
         </main>
       </div>
     </div>

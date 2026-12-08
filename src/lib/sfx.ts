@@ -39,9 +39,8 @@ function playTone(freq: number, durationSec: number, type: OscillatorType = 'sin
 }
 
 export const sfx = {
-  click(enabled: boolean) {
-    if (!enabled) return;
-    playTone(520, 0.045, 'triangle', 0.025);
+  click() {
+    // UI navigation click sounds intentionally disabled
   },
   success(enabled: boolean) {
     if (!enabled) return;

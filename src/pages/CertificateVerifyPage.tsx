@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { AchievementMedal } from '@/components/ui/AchievementMedal';
 import { LogoMark } from '@/components/ui/LogoMark';
@@ -7,10 +7,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { StatPill } from '@/components/ui/StatPill';
 import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 import { dataRepo, type CertificateRecord } from '@/lib/dataRepo';
-import { sfx } from '@/lib/sfx';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useUiStore } from '@/store/useUiStore';
 
 function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   const canvas = document.createElement('canvas');
@@ -155,9 +153,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
 
 export const CertificateVerifyPage: React.FC = () => {
   const { code = 'CWK-SCIPY-8492A1' } = useParams<{ code: string }>();
-  const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const { openAuthModal, sfxEnabled } = useUiStore();
 
   usePageMeta(
     `Verify ${code} — CodeWithK`,
@@ -209,7 +205,6 @@ export const CertificateVerifyPage: React.FC = () => {
 
   const handleCopyShareLink = async () => {
     if (!cert) return;
-    sfx.success(sfxEnabled);
     try {
       await navigator.clipboard.writeText(
         `${window.location.origin}/verify/${cert.verificationCode}`,
@@ -222,10 +217,10 @@ export const CertificateVerifyPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#09080C] p-3 sm:p-5 print:bg-white print:p-0">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 rounded-[24px] bg-[#111015] p-3 sm:p-4 print:rounded-none print:bg-white print:p-0">
-        {/* Top Obsidian Bar (Hidden on print) */}
-        <header className="no-print flex flex-wrap items-center justify-between gap-4 py-1.5 pl-3 pr-2 text-[#F8F7FA]">
+    <div className="flex min-h-screen w-full flex-col bg-[#111015] print:bg-white">
+      {/* Top Obsidian Bar (Hidden on print) */}
+      <header className="no-print w-full px-5 py-3.5 text-[#F8F7FA] sm:px-8">
+        <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link to="/" className="inline-flex items-center">
               <LogoMark variant="dark" size="lg" />
@@ -235,24 +230,18 @@ export const CertificateVerifyPage: React.FC = () => {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              sfx.click(sfxEnabled);
-              if (isAuthenticated) {
-                navigate('/hub');
-              } else {
-                openAuthModal('signup');
-              }
-            }}
-            className="cursor-pointer rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
+          <Link
+            to={isAuthenticated ? '/hub' : '/signup'}
+            className="rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
           >
             {isAuthenticated ? 'Open Course Hub' : 'Start Learning Free'}
-          </button>
-        </header>
+          </Link>
+        </div>
+      </header>
 
-        {/* Inner Silk White Viewport */}
-        <main className="flex flex-col gap-6 rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] p-6 text-[#14101A] sm:p-8 print:rounded-none print:border-0 print:bg-white print:p-0">
+      {/* Full-Viewport Silk White Stage */}
+      <main className="mx-2 mb-2 flex-1 rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3 print:m-0 print:rounded-none print:border-0 print:bg-white">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:p-0">
           {loading ? (
             <div className="space-y-4 py-6">
               <Skeleton className="h-12 w-full rounded-[12px]" />
@@ -379,20 +368,14 @@ export const CertificateVerifyPage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
-                        onClick={() => {
-                          sfx.success(sfxEnabled);
-                          downloadDiplomaPng(cert, issuedLong);
-                        }}
+                        onClick={() => downloadDiplomaPng(cert, issuedLong)}
                         className="cursor-pointer rounded-full bg-[#14101A] px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
                       >
                         Download PNG
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          sfx.click(sfxEnabled);
-                          window.print();
-                        }}
+                        onClick={() => window.print()}
                         className="cursor-pointer rounded-[8px] bg-[#F28CB4] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-opacity hover:opacity-90"
                       >
                         Print / Save PDF
@@ -408,10 +391,7 @@ export const CertificateVerifyPage: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        sfx.click(sfxEnabled);
-                        setShowFullDiploma((prev) => !prev);
-                      }}
+                      onClick={() => setShowFullDiploma((prev) => !prev)}
                       className="cursor-pointer font-mono text-xs text-[#5D5768] underline decoration-[#CFC9D6] underline-offset-4 hover:text-[#14101A]"
                     >
                       {showFullDiploma ? 'Hide full diploma' : 'Preview full printable diploma'}
@@ -543,8 +523,8 @@ export const CertificateVerifyPage: React.FC = () => {
               </article>
             </>
           )}
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

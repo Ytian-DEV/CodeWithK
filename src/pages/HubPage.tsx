@@ -6,7 +6,6 @@ import { SfxToggle } from '@/components/ui/SfxToggle';
 import { StatPill } from '@/components/ui/StatPill';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { TRACK_REGISTRY } from '@/engine/trackRegistry';
-import { sfx } from '@/lib/sfx';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProgressStore } from '@/store/useProgressStore';
@@ -54,7 +53,7 @@ export const HubPage: React.FC = () => {
 
   const profile = useAuthStore((s) => s.profile);
   const { lessonProgress, mistakes } = useProgressStore();
-  const { theme, sfxEnabled, setShortcutsOpen } = useUiStore();
+  const { theme, setShortcutsOpen } = useUiStore();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState('');
@@ -107,7 +106,6 @@ export const HubPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to="/profile"
-          onClick={() => sfx.click(sfxEnabled)}
           className="flex items-center gap-3 transition-opacity hover:opacity-85"
         >
           <div
@@ -152,7 +150,6 @@ export const HubPage: React.FC = () => {
 
           <Link
             to="/tracks/scipy/mistakes"
-            onClick={() => sfx.click(sfxEnabled)}
             className="inline-flex h-[38px] items-center gap-1.5 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-3 font-mono text-xs text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-border-strong)]"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#F6A9C6]" />
@@ -177,10 +174,7 @@ export const HubPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => {
-            sfx.click(sfxEnabled);
-            setTimeframeIdx((prev) => (prev + 1) % TIMEFRAMES.length);
-          }}
+          onClick={() => setTimeframeIdx((prev) => (prev + 1) % TIMEFRAMES.length)}
           className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-4 py-2 font-mono text-xs leading-[18px] text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-border-strong)]"
         >
           {todayFormatted} &nbsp;&bull;&nbsp; {TIMEFRAMES[timeframeIdx]} ▾
@@ -362,7 +356,6 @@ export const HubPage: React.FC = () => {
               </h2>
               <Link
                 to="/tracks/scipy"
-                onClick={() => sfx.click(sfxEnabled)}
                 className="rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-all hover:brightness-95"
               >
                 Continue Ch. 4 →
@@ -467,7 +460,6 @@ export const HubPage: React.FC = () => {
                 <Link
                   key={track.id}
                   to={`/tracks/${track.id}`}
-                  onClick={() => sfx.click(sfxEnabled)}
                   className="flex flex-col gap-2 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 transition-colors hover:border-[var(--cwk-border-strong)]"
                 >
                   <div className="flex items-center justify-between gap-2">

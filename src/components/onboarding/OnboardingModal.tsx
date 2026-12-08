@@ -27,7 +27,7 @@ const VIEW_OPTIONS: Array<{ id: LessonViewMode; label: string; detail: string }>
 
 export const OnboardingModal: React.FC = () => {
   const { isAuthenticated, profile, completeOnboarding } = useAuthStore();
-  const sfxEnabled = useUiStore((s) => s.sfxEnabled);
+  const { theme, sfxEnabled } = useUiStore();
 
   const [step, setStep] = useState<1 | 2>(1);
   const [displayName, setDisplayName] = useState(profile?.displayName ?? 'Student Explorer');
@@ -55,7 +55,6 @@ export const OnboardingModal: React.FC = () => {
       return;
     }
     setNameError(null);
-    sfx.click(sfxEnabled);
     setStep(2);
   };
 
@@ -82,7 +81,7 @@ export const OnboardingModal: React.FC = () => {
       <div className="w-full max-w-lg rounded-3xl border border-[#22202B] bg-[#111015] p-3">
         <div className="rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 text-[var(--cwk-ink)]">
           <div className="mb-6 flex items-center justify-between">
-            <LogoMark variant="dark" showWordmark size="sm" />
+            <LogoMark variant={theme === 'dark' ? 'dark' : 'light'} showWordmark size="sm" />
             <span className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--cwk-muted)]">
               Step {step} of 2
             </span>
@@ -154,10 +153,7 @@ export const OnboardingModal: React.FC = () => {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => {
-                        sfx.click(sfxEnabled);
-                        setPaceMode(opt.id);
-                      }}
+                      onClick={() => setPaceMode(opt.id)}
                       className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                         paceMode === opt.id
                           ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink-soft)]'
@@ -189,10 +185,7 @@ export const OnboardingModal: React.FC = () => {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => {
-                        sfx.click(sfxEnabled);
-                        setPreferredView(opt.id);
-                      }}
+                      onClick={() => setPreferredView(opt.id)}
                       className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
                         preferredView === opt.id
                           ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink-soft)]'

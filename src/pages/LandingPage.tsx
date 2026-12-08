@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CurveOptimizerTeaser } from '@/components/landing/CurveOptimizerTeaser';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { StatPill } from '@/components/ui/StatPill';
-import { sfx } from '@/lib/sfx';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useUiStore } from '@/store/useUiStore';
 
 export const LandingPage: React.FC = () => {
   usePageMeta(
@@ -14,22 +12,10 @@ export const LandingPage: React.FC = () => {
     'Master SciPy, Python, and core CS algorithms with 60fps visualizers, real in-browser Pyodide execution, and active-recall drills.',
   );
 
-  const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const { openAuthModal, sfxEnabled } = useUiStore();
   const [teaserX0, setTeaserX0] = useState<number>(-2.4);
 
-  const handlePrimaryCta = () => {
-    sfx.click(sfxEnabled);
-    if (isAuthenticated) {
-      navigate('/hub');
-    } else {
-      openAuthModal('signup');
-    }
-  };
-
   const handleTryDemo = () => {
-    sfx.click(sfxEnabled);
     setTeaserX0((prev) => (prev < 0 ? 3.5 : -2.4));
     const el = document.getElementById('teaser-x0-slider');
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -37,11 +23,11 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#09080C] p-3 sm:p-5">
-      <div className="flex w-full max-w-[1440px] flex-col gap-4 rounded-[24px] bg-[#111015] p-3 sm:p-4">
-        {/* Obsidian Navbar */}
-        <header className="flex items-center justify-between gap-6 py-2 pl-3 pr-2 sm:pl-6 sm:pr-4">
-          <Link to="/" className="inline-flex items-center shrink-0">
+    <div className="flex min-h-screen w-full flex-col bg-[#111015]">
+      {/* Full-Width Obsidian Navbar */}
+      <header className="w-full px-5 py-3.5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-6">
+          <Link to="/" className="inline-flex shrink-0 items-center">
             <LogoMark variant="dark" showWordmark size="lg" />
           </Link>
 
@@ -55,13 +41,12 @@ export const LandingPage: React.FC = () => {
             <a href="#lab-preview" className="transition-colors hover:text-[#F8F7FA]">
               Interactive Lab
             </a>
-            <button
-              type="button"
-              onClick={handlePrimaryCta}
-              className="cursor-pointer transition-colors hover:text-[#F8F7FA]"
+            <Link
+              to={isAuthenticated ? '/hub' : '/signup'}
+              className="transition-colors hover:text-[#F8F7FA]"
             >
               Roadmap
-            </button>
+            </Link>
             <Link
               to="/verify/CWK-SCIPY-8492A1"
               className="transition-colors hover:text-[#F8F7FA]"
@@ -70,44 +55,37 @@ export const LandingPage: React.FC = () => {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-3">
             {isAuthenticated ? (
-              <button
-                type="button"
-                onClick={() => {
-                  sfx.click(sfxEnabled);
-                  navigate('/hub');
-                }}
-                className="cursor-pointer rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
+              <Link
+                to="/hub"
+                className="rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
               >
                 Open Course Hub
-              </button>
+              </Link>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sfx.click(sfxEnabled);
-                    openAuthModal('signin');
-                  }}
-                  className="cursor-pointer rounded-[8px] border border-[#22202B] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#9B96A8] transition-colors hover:border-[#322F3D] hover:text-[#F8F7FA]"
+                <Link
+                  to="/login"
+                  className="rounded-[8px] border border-[#22202B] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#9B96A8] transition-colors hover:border-[#322F3D] hover:text-[#F8F7FA]"
                 >
                   Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrimaryCta}
-                  className="cursor-pointer rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
+                </Link>
+                <Link
+                  to="/signup"
+                  className="rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
                 >
                   Start Learning Free
-                </button>
+                </Link>
               </>
             )}
           </div>
-        </header>
+        </div>
+      </header>
 
-        {/* Silk Editorial Stage */}
-        <main className="flex flex-col gap-10 rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] p-6 text-[#14101A] sm:p-10 lg:p-12">
+      {/* Full-Viewport Silk Editorial Stage */}
+      <main className="mx-2 mb-2 flex flex-1 flex-col justify-center rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3">
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-10 sm:px-10 lg:py-14">
           {/* Hero Section */}
           <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col items-start gap-6 lg:col-span-6">
@@ -122,19 +100,18 @@ export const LandingPage: React.FC = () => {
                 Learn to think in code—not just prompt it.
               </h1>
 
-              <p className="text-base leading-[26px] text-[#5D5768]">
+              <p className="max-w-xl text-base leading-[26px] text-[#5D5768]">
                 Master SciPy, Python, and core CS algorithms with 60fps visualizers, real
                 in-browser Pyodide execution, and active-recall drills.
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handlePrimaryCta}
-                  className="cursor-pointer rounded-full bg-[#14101A] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
+                <Link
+                  to={isAuthenticated ? '/hub' : '/signup'}
+                  className="rounded-full bg-[#14101A] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
                 >
                   {isAuthenticated ? 'Open Course Hub →' : 'Start Learning Free →'}
-                </button>
+                </Link>
                 <button
                   type="button"
                   onClick={handleTryDemo}
@@ -210,8 +187,8 @@ export const LandingPage: React.FC = () => {
               </p>
             </article>
           </section>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };
