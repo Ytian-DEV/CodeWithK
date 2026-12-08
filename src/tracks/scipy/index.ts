@@ -4,6 +4,11 @@ import { CH02_GETTING_STARTED } from './chapters/ch02-getting-started';
 import { CH03_CONSTANTS } from './chapters/ch03-constants';
 import { CH04_OPTIMIZERS } from './chapters/ch04-optimizers';
 import { CH05_SPARSE_DATA } from './chapters/ch05-sparse-data';
+import { CH06_GRAPHS } from './chapters/ch06-graphs';
+import { CH07_SPATIAL_DATA } from './chapters/ch07-spatial-data';
+import { CH08_MATLAB_ARRAYS } from './chapters/ch08-matlab-arrays';
+import { CH09_INTERPOLATION } from './chapters/ch09-interpolation';
+import { CH10_SIGNIFICANCE_TESTS } from './chapters/ch10-significance-tests';
 
 export const SCIPY_CHAPTER_CONTENT: LessonChapter[] = [
   CH01_INTRO,
@@ -11,6 +16,11 @@ export const SCIPY_CHAPTER_CONTENT: LessonChapter[] = [
   CH03_CONSTANTS,
   CH04_OPTIMIZERS,
   CH05_SPARSE_DATA,
+  CH06_GRAPHS,
+  CH07_SPATIAL_DATA,
+  CH08_MATLAB_ARRAYS,
+  CH09_INTERPOLATION,
+  CH10_SIGNIFICANCE_TESTS,
 ];
 
 export function getSciPyChapter(chapterIdOrSlug?: string): LessonChapter {

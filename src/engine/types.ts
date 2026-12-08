@@ -1,4 +1,11 @@
-export type VisualizerId = 'constants' | 'optimizer' | 'sparse';
+export type VisualizerId =
+  | 'constants'
+  | 'optimizer'
+  | 'sparse'
+  | 'graph'
+  | 'spatial'
+  | 'interpolation'
+  | 'significance';
 
 export interface ChallengeSpec {
   id: string;
@@ -13,6 +20,17 @@ export interface ChallengeSpec {
   hints: [string, string, string];
   explanation: string;
   xpReward: number;
+}
+
+export interface QuizQuestion {
+  id: string;
+  chapterId: string;
+  chapterLabel: string;
+  prompt: string;
+  codeSnippet?: string;
+  options: string[];
+  correctOptionIndex: number;
+  explanation: string;
 }
 
 export type LessonBlock =

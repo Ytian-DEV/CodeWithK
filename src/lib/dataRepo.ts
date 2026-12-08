@@ -72,6 +72,16 @@ export interface DailyActivityEntry {
   runs: number;
 }
 
+export interface QuizAttemptRecord {
+  trackId: string;
+  mode: 'untimed' | 'timed';
+  score: number;
+  totalQuestions: number;
+  pct: number;
+  durationSec: number;
+  completedAt: string;
+}
+
 export interface UserBundle {
   profile: UserProfile;
   lessonProgress: LessonProgressRecord[];
@@ -83,6 +93,7 @@ export interface UserBundle {
   completedChallengeIds: string[];
   activityLog: Record<string, DailyActivityEntry>;
   quizBestPct: number | null;
+  quizAttempts: QuizAttemptRecord[];
 }
 
 export interface ChallengeAttemptInput {
@@ -107,6 +118,23 @@ export interface PyodideRunResult {
   newlyUnlockedBadges: AchievementId[];
 }
 
+export interface QuizAttemptInput {
+  trackId: string;
+  mode: 'untimed' | 'timed';
+  score: number;
+  totalQuestions: number;
+  durationSec: number;
+}
+
+export interface QuizAttemptResult {
+  bundle: UserBundle;
+  pct: number;
+  passed: boolean;
+  xpAwarded: number;
+  certificateMinted: CertificateRecord | null;
+  newlyUnlockedBadges: AchievementId[];
+}
+
 export interface DataRepository {
   loadUserBundle(userId: string, email: string): Promise<UserBundle>;
   updateProfile(userId: string, patch: Partial<UserProfile>): Promise<UserProfile>;
@@ -114,8 +142,26 @@ export interface DataRepository {
   saveLessonProgress(userId: string, record: LessonProgressRecord): Promise<UserBundle>;
   recordChallengeAttempt(userId: string, input: ChallengeAttemptInput): Promise<ChallengeAttemptResult>;
   recordPyodideRun(userId: string): Promise<PyodideRunResult>;
+  recordQuizAttempt(userId: string, input: QuizAttemptInput): Promise<QuizAttemptResult>;
+  toggleStudyDay(userId: string, trackId: string, dayNumber: number): Promise<UserBundle>;
   toggleBookmark(userId: string, bookmark: Omit<BookmarkRecord, 'createdAt'>): Promise<UserBundle>;
   verifyCertificateByCode(code: string): Promise<CertificateRecord | null>;
+}
+
+function generateVerificationCode(trackId: string): string {
+  const arr = new Uint8Array(3);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(arr);
+  } else {
+    arr[0] = Math.floor(Math.random() * 256);
+    arr[1] = Math.floor(Math.random() * 256);
+    arr[2] = Math.floor(Math.random() * 256);
+  }
+  const hex = Array.from(arr)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+  return `CWK-${trackId.toUpperCase()}-${hex}`;
 }
 
 const DEMO_STORAGE_KEY = 'cwk:demo_bundle_v2';
@@ -187,6 +233,7 @@ export function createInitialDemoBundle(
     completedChallengeIds: [],
     activityLog: {},
     quizBestPct: null,
+    quizAttempts: [],
   };
 }
 
@@ -421,6 +468,111 @@ export class LocalDemoRepo implements DataRepository {
     return updatedBundle;
   }
 
+  async recordQuizAttempt(userId: string, input: QuizAttemptInput): Promise<QuizAttemptResult> {
+    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle(userId);
+    const today = getTodayIso();
+    const now = new Date().toISOString();
+    const pct =
+      input.totalQuestions > 0 ? Math.round((input.score / input.totalQuestions) * 100) : 0;
+    const passed = pct >= 80;
+
+    let nextProfile = applyStreakUpdate(existing.profile, today);
+    const completedIds = new Set(existing.completedChallengeIds ?? []);
+    const passSentinel = `${input.trackId}-boss-quiz-pass`;
+    let xpAwarded = 0;
+
+    if (passed && !completedIds.has(passSentinel)) {
+      completedIds.add(passSentinel);
+      xpAwarded = 200;
+      nextProfile = { ...nextProfile, totalXp: nextProfile.totalXp + xpAwarded };
+    }
+
+    const nextBadges = new Set<AchievementId>(existing.badges);
+    const newlyUnlockedBadges: AchievementId[] = [];
+    if (pct >= 90 && !nextBadges.has('boss-slayer')) {
+      nextBadges.add('boss-slayer');
+      newlyUnlockedBadges.push('boss-slayer');
+    }
+    if (nextProfile.currentStreak >= 7 && !nextBadges.has('week-streak')) {
+      nextBadges.add('week-streak');
+      newlyUnlockedBadges.push('week-streak');
+    }
+
+    const nextCerts = [...existing.certificates];
+    let certificateMinted: CertificateRecord | null = null;
+    const alreadyHasCert = nextCerts.some((c) => c.trackId === input.trackId);
+    if (passed && !alreadyHasCert) {
+      certificateMinted = {
+        trackId: input.trackId,
+        recipientName: nextProfile.displayName,
+        verificationCode: generateVerificationCode(input.trackId),
+        issuedAt: now,
+        bossScorePct: pct,
+        bossCorrect: input.score,
+        bossTotal: input.totalQuestions,
+        earnedBadges: Array.from(nextBadges),
+      };
+      nextCerts.push(certificateMinted);
+    }
+
+    const attempt: QuizAttemptRecord = {
+      trackId: input.trackId,
+      mode: input.mode,
+      score: input.score,
+      totalQuestions: input.totalQuestions,
+      pct,
+      durationSec: input.durationSec,
+      completedAt: now,
+    };
+
+    const prevDay = existing.activityLog?.[today] ?? { lessons: 0, runs: 0 };
+    const nextActivityLog = {
+      ...(existing.activityLog ?? {}),
+      [today]: { lessons: prevDay.lessons + 1, runs: prevDay.runs },
+    };
+
+    const nextBestPct =
+      existing.quizBestPct === null ? pct : Math.max(existing.quizBestPct, pct);
+
+    const updatedBundle: UserBundle = {
+      ...existing,
+      profile: nextProfile,
+      badges: Array.from(nextBadges),
+      certificates: nextCerts,
+      completedChallengeIds: Array.from(completedIds),
+      activityLog: nextActivityLog,
+      quizBestPct: nextBestPct,
+      quizAttempts: [attempt, ...(existing.quizAttempts ?? [])],
+    };
+    this.saveStorage(updatedBundle);
+    return {
+      bundle: updatedBundle,
+      pct,
+      passed,
+      xpAwarded,
+      certificateMinted,
+      newlyUnlockedBadges,
+    };
+  }
+
+  async toggleStudyDay(userId: string, trackId: string, dayNumber: number): Promise<UserBundle> {
+    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle(userId);
+    const curDays = existing.studyPlan.completedDays ?? [];
+    const nextDays = curDays.includes(dayNumber)
+      ? curDays.filter((d) => d !== dayNumber)
+      : [...curDays, dayNumber].sort((a, b) => a - b);
+    const updatedBundle: UserBundle = {
+      ...existing,
+      studyPlan: {
+        ...existing.studyPlan,
+        trackId,
+        completedDays: nextDays,
+      },
+    };
+    this.saveStorage(updatedBundle);
+    return updatedBundle;
+  }
+
   async verifyCertificateByCode(code: string): Promise<CertificateRecord | null> {
     const normalized = code.trim().toUpperCase();
     if (!normalized) return null;
@@ -464,7 +616,11 @@ export class SupabaseRepo implements DataRepository {
         .from('challenge_attempts')
         .select('challenge_id,is_correct,attempted_at')
         .eq('user_id', userId),
-      supabase.from('quiz_attempts').select('score,total_questions').eq('user_id', userId),
+      supabase
+        .from('quiz_attempts')
+        .select('track_id,mode,score,total_questions,duration_sec,completed_at')
+        .eq('user_id', userId)
+        .order('completed_at', { ascending: false }),
     ]);
 
     if (profileRes.error) throw profileRes.error;
@@ -500,10 +656,20 @@ export class SupabaseRepo implements DataRepository {
     }
 
     let quizBestPct: number | null = null;
+    const quizAttempts: QuizAttemptRecord[] = [];
     for (const q of quizRes.data ?? []) {
       if (q.total_questions > 0) {
         const pct = Math.round((q.score / q.total_questions) * 100);
         quizBestPct = quizBestPct === null ? pct : Math.max(quizBestPct, pct);
+        quizAttempts.push({
+          trackId: q.track_id,
+          mode: q.mode,
+          score: q.score,
+          totalQuestions: q.total_questions,
+          pct,
+          durationSec: q.duration_sec,
+          completedAt: q.completed_at,
+        });
       }
     }
 
@@ -554,6 +720,7 @@ export class SupabaseRepo implements DataRepository {
       completedChallengeIds: Array.from(completedChallengeIds),
       activityLog,
       quizBestPct,
+      quizAttempts,
     };
   }
 
@@ -761,6 +928,113 @@ export class SupabaseRepo implements DataRepository {
     }
 
     const email = (await supabase.auth.getUser()).data.user?.email ?? '';
+    return this.loadUserBundle(userId, email);
+  }
+
+  async recordQuizAttempt(userId: string, input: QuizAttemptInput): Promise<QuizAttemptResult> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+    const before = await this.loadUserBundle(userId, '');
+    const pct =
+      input.totalQuestions > 0 ? Math.round((input.score / input.totalQuestions) * 100) : 0;
+    const passed = pct >= 80;
+
+    await supabase.from('quiz_attempts').insert({
+      user_id: userId,
+      track_id: input.trackId,
+      mode: input.mode,
+      score: input.score,
+      total_questions: input.totalQuestions,
+      duration_sec: input.durationSec,
+    });
+
+    const passSentinel = `${input.trackId}-boss-quiz-pass`;
+    let xpAwarded = 0;
+    if (passed && !before.completedChallengeIds.includes(passSentinel)) {
+      xpAwarded = 200;
+      await supabase.from('challenge_attempts').insert({
+        user_id: userId,
+        track_id: input.trackId,
+        challenge_id: passSentinel,
+        is_correct: true,
+        hints_used: 0,
+        xp_earned: xpAwarded,
+      });
+    }
+
+    const nextProfile = applyStreakUpdate(before.profile, getTodayIso());
+    await supabase
+      .from('profiles')
+      .update({
+        total_xp: before.profile.totalXp + xpAwarded,
+        current_streak: nextProfile.currentStreak,
+        longest_streak: nextProfile.longestStreak,
+        last_active_date: nextProfile.lastActiveDate,
+      })
+      .eq('id', userId);
+
+    const newlyUnlockedBadges: AchievementId[] = [];
+    if (pct >= 90 && !before.badges.includes('boss-slayer')) {
+      await supabase
+        .from('user_badges')
+        .upsert({ user_id: userId, badge_id: 'boss-slayer' }, { onConflict: 'user_id,badge_id' });
+      newlyUnlockedBadges.push('boss-slayer');
+    }
+
+    let certificateMinted: CertificateRecord | null = null;
+    const hasCert = before.certificates.some((c) => c.trackId === input.trackId);
+    if (passed && !hasCert) {
+      const code = generateVerificationCode(input.trackId);
+      const { data: certRow } = await supabase
+        .from('certificates')
+        .insert({
+          user_id: userId,
+          track_id: input.trackId,
+          recipient_name: before.profile.displayName,
+          verification_code: code,
+        })
+        .select('*')
+        .single();
+      if (certRow) {
+        certificateMinted = {
+          trackId: certRow.track_id,
+          recipientName: certRow.recipient_name,
+          verificationCode: certRow.verification_code,
+          issuedAt: certRow.issued_at,
+          bossScorePct: pct,
+          bossCorrect: input.score,
+          bossTotal: input.totalQuestions,
+          earnedBadges: [...before.badges, ...newlyUnlockedBadges],
+        };
+      }
+    }
+
+    const email = (await supabase.auth.getUser()).data.user?.email ?? before.profile.email;
+    const bundle = await this.loadUserBundle(userId, email);
+    return {
+      bundle,
+      pct,
+      passed,
+      xpAwarded,
+      certificateMinted,
+      newlyUnlockedBadges,
+    };
+  }
+
+  async toggleStudyDay(userId: string, trackId: string, dayNumber: number): Promise<UserBundle> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+    const before = await this.loadUserBundle(userId, '');
+    const curDays = before.studyPlan.completedDays ?? [];
+    const nextDays = curDays.includes(dayNumber)
+      ? curDays.filter((d) => d !== dayNumber)
+      : [...curDays, dayNumber].sort((a, b) => a - b);
+
+    await this.saveStudyPlan(userId, {
+      ...before.studyPlan,
+      trackId,
+      completedDays: nextDays,
+    });
+
+    const email = (await supabase.auth.getUser()).data.user?.email ?? before.profile.email;
     return this.loadUserBundle(userId, email);
   }
 

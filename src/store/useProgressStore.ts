@@ -9,6 +9,9 @@ import {
   type LessonProgressRecord,
   type MistakeRecord,
   type PyodideRunResult,
+  type QuizAttemptInput,
+  type QuizAttemptRecord,
+  type QuizAttemptResult,
   type StudyPlanRecord,
   type UserBundle,
 } from '@/lib/dataRepo';
@@ -25,14 +28,18 @@ interface ProgressState {
   completedChallengeIds: string[];
   activityLog: Record<string, DailyActivityEntry>;
   quizBestPct: number | null;
+  quizAttempts: QuizAttemptRecord[];
   hydrate: (bundle: UserBundle) => void;
   setStudyPlan: (plan: StudyPlanRecord) => void;
+  saveStudyPlan: (userId: string, plan: StudyPlanRecord) => Promise<void>;
+  toggleStudyDay: (userId: string, trackId: string, dayNumber: number) => Promise<void>;
   saveLessonProgress: (userId: string, record: LessonProgressRecord) => Promise<void>;
   recordChallengeAttempt: (
     userId: string,
     input: ChallengeAttemptInput,
   ) => Promise<ChallengeAttemptResult>;
   recordPyodideRun: (userId: string) => Promise<PyodideRunResult>;
+  recordQuizAttempt: (userId: string, input: QuizAttemptInput) => Promise<QuizAttemptResult>;
   toggleBookmark: (
     userId: string,
     bookmark: Omit<BookmarkRecord, 'createdAt'>,
@@ -58,6 +65,7 @@ export const useProgressStore = create<ProgressState>((set) => ({
   completedChallengeIds: [],
   activityLog: {},
   quizBestPct: null,
+  quizAttempts: [],
   hydrate: (bundle) =>
     set({
       hydrated: true,
@@ -70,8 +78,17 @@ export const useProgressStore = create<ProgressState>((set) => ({
       completedChallengeIds: bundle.completedChallengeIds ?? [],
       activityLog: bundle.activityLog ?? {},
       quizBestPct: bundle.quizBestPct ?? null,
+      quizAttempts: bundle.quizAttempts ?? [],
     }),
   setStudyPlan: (studyPlan) => set({ studyPlan }),
+  saveStudyPlan: async (userId, plan) => {
+    const saved = await dataRepo.saveStudyPlan(userId, plan);
+    set({ studyPlan: saved });
+  },
+  toggleStudyDay: async (userId, trackId, dayNumber) => {
+    const bundle = await dataRepo.toggleStudyDay(userId, trackId, dayNumber);
+    useProgressStore.getState().hydrate(bundle);
+  },
   saveLessonProgress: async (userId, record) => {
     const bundle = await dataRepo.saveLessonProgress(userId, record);
     useProgressStore.getState().hydrate(bundle);
@@ -85,6 +102,12 @@ export const useProgressStore = create<ProgressState>((set) => ({
   },
   recordPyodideRun: async (userId) => {
     const res = await dataRepo.recordPyodideRun(userId);
+    useProgressStore.getState().hydrate(res.bundle);
+    useAuthStore.getState().syncProfile(res.bundle.profile);
+    return res;
+  },
+  recordQuizAttempt: async (userId, input) => {
+    const res = await dataRepo.recordQuizAttempt(userId, input);
     useProgressStore.getState().hydrate(res.bundle);
     useAuthStore.getState().syncProfile(res.bundle.profile);
     return res;
@@ -105,5 +128,6 @@ export const useProgressStore = create<ProgressState>((set) => ({
       completedChallengeIds: [],
       activityLog: {},
       quizBestPct: null,
+      quizAttempts: [],
     }),
 }));
