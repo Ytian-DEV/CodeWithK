@@ -61,6 +61,15 @@ export interface CertificateRecord {
   recipientName: string;
   verificationCode: string;
   issuedAt: string;
+  bossScorePct?: number;
+  bossCorrect?: number;
+  bossTotal?: number;
+  earnedBadges?: AchievementId[];
+}
+
+export interface DailyActivityEntry {
+  lessons: number;
+  runs: number;
 }
 
 export interface UserBundle {
@@ -71,96 +80,113 @@ export interface UserBundle {
   studyPlan: StudyPlanRecord;
   badges: AchievementId[];
   certificates: CertificateRecord[];
+  completedChallengeIds: string[];
+  activityLog: Record<string, DailyActivityEntry>;
+  quizBestPct: number | null;
+}
+
+export interface ChallengeAttemptInput {
+  trackId: string;
+  chapterId: string;
+  chapterTitle: string;
+  challengeId: string;
+  title: string;
+  passed: boolean;
+  xpReward: number;
+  hintsUsed?: number;
+}
+
+export interface ChallengeAttemptResult {
+  bundle: UserBundle;
+  xpAwarded: number;
+  newlyUnlockedBadges: AchievementId[];
+}
+
+export interface PyodideRunResult {
+  bundle: UserBundle;
+  newlyUnlockedBadges: AchievementId[];
 }
 
 export interface DataRepository {
   loadUserBundle(userId: string, email: string): Promise<UserBundle>;
   updateProfile(userId: string, patch: Partial<UserProfile>): Promise<UserProfile>;
   saveStudyPlan(userId: string, plan: StudyPlanRecord): Promise<StudyPlanRecord>;
+  saveLessonProgress(userId: string, record: LessonProgressRecord): Promise<UserBundle>;
+  recordChallengeAttempt(userId: string, input: ChallengeAttemptInput): Promise<ChallengeAttemptResult>;
+  recordPyodideRun(userId: string): Promise<PyodideRunResult>;
+  toggleBookmark(userId: string, bookmark: Omit<BookmarkRecord, 'createdAt'>): Promise<UserBundle>;
   verifyCertificateByCode(code: string): Promise<CertificateRecord | null>;
 }
 
-const DEMO_STORAGE_KEY = 'cwk:demo_bundle_v1';
+const DEMO_STORAGE_KEY = 'cwk:demo_bundle_v2';
 
-export function createInitialDemoBundle(userId = 'demo-student', email = 'student@codewithk.dev'): UserBundle {
-  const now = new Date().toISOString();
+function formatDisplayNameFromEmail(email: string): string {
+  const local = email.split('@')[0]?.trim();
+  if (!local) return 'Learner';
+  return local
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase())
+    .slice(0, 40);
+}
+
+function getTodayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getYesterdayIso(todayIso: string): string {
+  const d = new Date(`${todayIso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function applyStreakUpdate(profile: UserProfile, todayIso: string): UserProfile {
+  if (profile.lastActiveDate === todayIso) {
+    return profile;
+  }
+  const yesterdayIso = getYesterdayIso(todayIso);
+  const nextStreak = profile.lastActiveDate === yesterdayIso ? profile.currentStreak + 1 : 1;
+  return {
+    ...profile,
+    currentStreak: nextStreak,
+    longestStreak: Math.max(profile.longestStreak, nextStreak),
+    lastActiveDate: todayIso,
+  };
+}
+
+export function createInitialDemoBundle(
+  userId = 'demo-student',
+  email = 'student@codewithk.dev',
+): UserBundle {
   return {
     profile: {
       id: userId,
       email,
-      displayName: 'Christian Boyles',
+      displayName: formatDisplayNameFromEmail(email),
       avatarUrl: null,
       role: 'student',
-      totalXp: 1240,
-      currentStreak: 7,
-      longestStreak: 12,
-      lastActiveDate: now.slice(0, 10),
+      totalXp: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      lastActiveDate: null,
       preferredView: 'split',
       preferredTheme: 'light',
       sfxEnabled: true,
       onboardingCompleted: false,
     },
-    lessonProgress: [
-      { trackId: 'scipy', chapterId: 'scipy-01', currentStep: 4, totalSteps: 4, masteryPct: 100, completed: true, updatedAt: now },
-      { trackId: 'scipy', chapterId: 'scipy-02', currentStep: 4, totalSteps: 4, masteryPct: 100, completed: true, updatedAt: now },
-      { trackId: 'scipy', chapterId: 'scipy-03', currentStep: 5, totalSteps: 5, masteryPct: 100, completed: true, updatedAt: now },
-      { trackId: 'scipy', chapterId: 'scipy-04', currentStep: 3, totalSteps: 6, masteryPct: 65, completed: false, updatedAt: now },
-      { trackId: 'scipy', chapterId: 'scipy-05', currentStep: 2, totalSteps: 5, masteryPct: 40, completed: false, updatedAt: now },
-      { trackId: 'scipy', chapterId: 'scipy-06', currentStep: 2, totalSteps: 5, masteryPct: 40, completed: false, updatedAt: now },
-    ],
-    mistakes: [
-      {
-        trackId: 'scipy',
-        challengeId: 'opt-local-minima',
-        title: 'BFGS Local Minimum Basin Trap',
-        chapterTitle: '04 SciPy Optimizers',
-        missCount: 1,
-        resolved: false,
-        lastMissedAt: now,
-      },
-      {
-        trackId: 'scipy',
-        challengeId: 'sparse-csr-indptr',
-        title: 'CSR indptr Row Offset Indexing',
-        chapterTitle: '05 Sparse Data',
-        missCount: 1,
-        resolved: false,
-        lastMissedAt: now,
-      },
-      {
-        trackId: 'scipy',
-        challengeId: 'graph-dijkstra-weights',
-        title: 'Negative Weights in Dijkstra vs Bellman-Ford',
-        chapterTitle: '06 SciPy Graphs',
-        missCount: 1,
-        resolved: false,
-        lastMissedAt: now,
-      },
-    ],
-    bookmarks: [
-      {
-        trackId: 'scipy',
-        chapterId: 'scipy-04',
-        chapterTitle: '04 SciPy Optimizers',
-        blockId: 'bfgs-intuition',
-        createdAt: now,
-      },
-    ],
+    lessonProgress: [],
+    mistakes: [],
+    bookmarks: [],
     studyPlan: {
       trackId: 'scipy',
       paceMode: '2w',
       targetDate: null,
-      completedDays: [1, 2, 3],
+      completedDays: [],
     },
-    badges: ['first-script', 'boss-slayer'],
-    certificates: [
-      {
-        trackId: 'scipy',
-        recipientName: 'Christian Earl James Boyles',
-        verificationCode: 'CWK-SCIPY-8492A1',
-        issuedAt: now,
-      },
-    ],
+    badges: [],
+    certificates: [],
+    completedChallengeIds: [],
+    activityLog: {},
+    quizBestPct: null,
   };
 }
 
@@ -198,6 +224,7 @@ export class LocalDemoRepo implements DataRepository {
     const existing = this.getMemoryOrStorage();
     if (existing) {
       return {
+        ...createInitialDemoBundle(userId, email),
         ...existing,
         profile: { ...existing.profile, id: userId, email },
       };
@@ -226,17 +253,183 @@ export class LocalDemoRepo implements DataRepository {
     return plan;
   }
 
+  async saveLessonProgress(userId: string, record: LessonProgressRecord): Promise<UserBundle> {
+    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle(userId);
+    const prevIdx = existing.lessonProgress.findIndex(
+      (p) => p.trackId === record.trackId && p.chapterId === record.chapterId,
+    );
+    const nextProgress = [...existing.lessonProgress];
+    if (prevIdx >= 0) {
+      const prev = nextProgress[prevIdx];
+      nextProgress[prevIdx] = {
+        ...record,
+        masteryPct: Math.max(prev.masteryPct, record.masteryPct),
+        completed: prev.completed || record.completed,
+      };
+    } else {
+      nextProgress.push(record);
+    }
+    const updatedBundle: UserBundle = { ...existing, lessonProgress: nextProgress };
+    this.saveStorage(updatedBundle);
+    return updatedBundle;
+  }
+
+  async recordChallengeAttempt(
+    userId: string,
+    input: ChallengeAttemptInput,
+  ): Promise<ChallengeAttemptResult> {
+    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle(userId);
+    const today = getTodayIso();
+    const now = new Date().toISOString();
+
+    let nextProfile = applyStreakUpdate(existing.profile, today);
+    let xpAwarded = 0;
+    const completedIds = new Set(existing.completedChallengeIds ?? []);
+    const nextBadges = new Set<AchievementId>(existing.badges);
+    const newlyUnlockedBadges: AchievementId[] = [];
+    let nextMistakes = [...existing.mistakes];
+
+    if (input.passed) {
+      if (!completedIds.has(input.challengeId)) {
+        completedIds.add(input.challengeId);
+        xpAwarded = input.xpReward;
+        nextProfile = {
+          ...nextProfile,
+          totalXp: nextProfile.totalXp + xpAwarded,
+        };
+      }
+
+      nextMistakes = nextMistakes.map((m) =>
+        m.challengeId === input.challengeId && m.trackId === input.trackId
+          ? { ...m, resolved: true }
+          : m,
+      );
+
+      if (input.chapterId === 'scipy-04' && !nextBadges.has('bfgs-master')) {
+        nextBadges.add('bfgs-master');
+        newlyUnlockedBadges.push('bfgs-master');
+      }
+      if (nextProfile.currentStreak >= 7 && !nextBadges.has('week-streak')) {
+        nextBadges.add('week-streak');
+        newlyUnlockedBadges.push('week-streak');
+      }
+    } else {
+      const mistakeIdx = nextMistakes.findIndex(
+        (m) => m.challengeId === input.challengeId && m.trackId === input.trackId,
+      );
+      if (mistakeIdx >= 0) {
+        const cur = nextMistakes[mistakeIdx];
+        nextMistakes[mistakeIdx] = {
+          ...cur,
+          missCount: cur.missCount + 1,
+          resolved: false,
+          lastMissedAt: now,
+        };
+      } else {
+        nextMistakes.push({
+          trackId: input.trackId,
+          challengeId: input.challengeId,
+          title: input.title,
+          chapterTitle: input.chapterTitle,
+          missCount: 1,
+          resolved: false,
+          lastMissedAt: now,
+        });
+      }
+    }
+
+    const prevDay = existing.activityLog?.[today] ?? { lessons: 0, runs: 0 };
+    const nextActivityLog = {
+      ...(existing.activityLog ?? {}),
+      [today]: { lessons: prevDay.lessons + 1, runs: prevDay.runs },
+    };
+
+    const updatedBundle: UserBundle = {
+      ...existing,
+      profile: nextProfile,
+      mistakes: nextMistakes,
+      badges: Array.from(nextBadges),
+      completedChallengeIds: Array.from(completedIds),
+      activityLog: nextActivityLog,
+    };
+    this.saveStorage(updatedBundle);
+    return { bundle: updatedBundle, xpAwarded, newlyUnlockedBadges };
+  }
+
+  async recordPyodideRun(userId: string): Promise<PyodideRunResult> {
+    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle(userId);
+    const today = getTodayIso();
+    const nextProfile = applyStreakUpdate(existing.profile, today);
+    const nextBadges = new Set<AchievementId>(existing.badges);
+    const newlyUnlockedBadges: AchievementId[] = [];
+
+    if (!nextBadges.has('first-script')) {
+      nextBadges.add('first-script');
+      newlyUnlockedBadges.push('first-script');
+    }
+    if (nextProfile.currentStreak >= 7 && !nextBadges.has('week-streak')) {
+      nextBadges.add('week-streak');
+      newlyUnlockedBadges.push('week-streak');
+    }
+
+    const prevDay = existing.activityLog?.[today] ?? { lessons: 0, runs: 0 };
+    const nextActivityLog = {
+      ...(existing.activityLog ?? {}),
+      [today]: { lessons: prevDay.lessons, runs: prevDay.runs + 1 },
+    };
+
+    const updatedBundle: UserBundle = {
+      ...existing,
+      profile: nextProfile,
+      badges: Array.from(nextBadges),
+      activityLog: nextActivityLog,
+    };
+    this.saveStorage(updatedBundle);
+    return { bundle: updatedBundle, newlyUnlockedBadges };
+  }
+
+  async toggleBookmark(
+    userId: string,
+    bookmark: Omit<BookmarkRecord, 'createdAt'>,
+  ): Promise<UserBundle> {
+    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle(userId);
+    const exists = existing.bookmarks.some(
+      (b) =>
+        b.trackId === bookmark.trackId &&
+        b.chapterId === bookmark.chapterId &&
+        b.blockId === bookmark.blockId,
+    );
+    const nextBookmarks = exists
+      ? existing.bookmarks.filter(
+          (b) =>
+            !(
+              b.trackId === bookmark.trackId &&
+              b.chapterId === bookmark.chapterId &&
+              b.blockId === bookmark.blockId
+            ),
+        )
+      : [
+          ...existing.bookmarks,
+          {
+            ...bookmark,
+            createdAt: new Date().toISOString(),
+          },
+        ];
+
+    const updatedBundle: UserBundle = { ...existing, bookmarks: nextBookmarks };
+    this.saveStorage(updatedBundle);
+    return updatedBundle;
+  }
+
   async verifyCertificateByCode(code: string): Promise<CertificateRecord | null> {
     const normalized = code.trim().toUpperCase();
-    const existing = this.getMemoryOrStorage() ?? createInitialDemoBundle();
+    if (!normalized) return null;
+    const existing = this.getMemoryOrStorage();
+    if (!existing) return null;
     const found = existing.certificates.find(
       (c) => c.verificationCode.toUpperCase() === normalized,
     );
-    if (found) return found;
-    if (normalized === 'CWK-SCIPY-8492A1') {
-      return createInitialDemoBundle().certificates[0];
-    }
-    return null;
+    return found ?? null;
   }
 }
 
@@ -244,16 +437,35 @@ export class SupabaseRepo implements DataRepository {
   async loadUserBundle(userId: string, email: string): Promise<UserBundle> {
     if (!supabase) throw new Error('Supabase client is not configured.');
 
-    const [profileRes, progressRes, mistakesRes, bookmarksRes, planRes, badgesRes, certsRes] =
-      await Promise.all([
-        supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
-        supabase.from('lesson_progress').select('*').eq('user_id', userId),
-        supabase.from('mistake_bank').select('*').eq('user_id', userId).eq('resolved', false),
-        supabase.from('bookmarks').select('*').eq('user_id', userId),
-        supabase.from('study_plans').select('*').eq('user_id', userId).eq('track_id', 'scipy').maybeSingle(),
-        supabase.from('user_badges').select('badge_id').eq('user_id', userId),
-        supabase.from('certificates').select('*').eq('user_id', userId),
-      ]);
+    const [
+      profileRes,
+      progressRes,
+      mistakesRes,
+      bookmarksRes,
+      planRes,
+      badgesRes,
+      certsRes,
+      attemptsRes,
+      quizRes,
+    ] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+      supabase.from('lesson_progress').select('*').eq('user_id', userId),
+      supabase.from('mistake_bank').select('*').eq('user_id', userId).eq('resolved', false),
+      supabase.from('bookmarks').select('*').eq('user_id', userId),
+      supabase
+        .from('study_plans')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('track_id', 'scipy')
+        .maybeSingle(),
+      supabase.from('user_badges').select('badge_id').eq('user_id', userId),
+      supabase.from('certificates').select('*').eq('user_id', userId),
+      supabase
+        .from('challenge_attempts')
+        .select('challenge_id,is_correct,attempted_at')
+        .eq('user_id', userId),
+      supabase.from('quiz_attempts').select('score,total_questions').eq('user_id', userId),
+    ]);
 
     if (profileRes.error) throw profileRes.error;
 
@@ -275,6 +487,25 @@ export class SupabaseRepo implements DataRepository {
           onboardingCompleted: p.onboarding_completed,
         }
       : createInitialDemoBundle(userId, email).profile;
+
+    const activityLog: Record<string, DailyActivityEntry> = {};
+    const completedChallengeIds = new Set<string>();
+    for (const row of attemptsRes.data ?? []) {
+      const day = String(row.attempted_at).slice(0, 10);
+      const cur = activityLog[day] ?? { lessons: 0, runs: 0 };
+      activityLog[day] = { lessons: cur.lessons + 1, runs: cur.runs };
+      if (row.is_correct) {
+        completedChallengeIds.add(row.challenge_id);
+      }
+    }
+
+    let quizBestPct: number | null = null;
+    for (const q of quizRes.data ?? []) {
+      if (q.total_questions > 0) {
+        const pct = Math.round((q.score / q.total_questions) * 100);
+        quizBestPct = quizBestPct === null ? pct : Math.max(quizBestPct, pct);
+      }
+    }
 
     return {
       profile,
@@ -320,6 +551,9 @@ export class SupabaseRepo implements DataRepository {
         verificationCode: c.verification_code,
         issuedAt: c.issued_at,
       })),
+      completedChallengeIds: Array.from(completedChallengeIds),
+      activityLog,
+      quizBestPct,
     };
   }
 
@@ -374,9 +608,167 @@ export class SupabaseRepo implements DataRepository {
     return plan;
   }
 
+  async saveLessonProgress(userId: string, record: LessonProgressRecord): Promise<UserBundle> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+    const { error } = await supabase.from('lesson_progress').upsert(
+      {
+        user_id: userId,
+        track_id: record.trackId,
+        chapter_id: record.chapterId,
+        current_step: record.currentStep,
+        total_steps: record.totalSteps,
+        mastery_pct: record.masteryPct,
+        completed: record.completed,
+        updated_at: record.updatedAt,
+      },
+      { onConflict: 'user_id,track_id,chapter_id' },
+    );
+    if (error) throw error;
+    const email = (await supabase.auth.getUser()).data.user?.email ?? '';
+    return this.loadUserBundle(userId, email);
+  }
+
+  async recordChallengeAttempt(
+    userId: string,
+    input: ChallengeAttemptInput,
+  ): Promise<ChallengeAttemptResult> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+
+    const bundleBefore = await this.loadUserBundle(userId, '');
+    const alreadySolved = bundleBefore.completedChallengeIds.includes(input.challengeId);
+    const xpAwarded = input.passed && !alreadySolved ? input.xpReward : 0;
+
+    if (input.passed && !alreadySolved) {
+      await supabase.from('challenge_attempts').insert({
+        user_id: userId,
+        track_id: input.trackId,
+        challenge_id: input.challengeId,
+        is_correct: true,
+        hints_used: input.hintsUsed ?? 0,
+        xp_earned: xpAwarded,
+      });
+
+      const nextProfile = applyStreakUpdate(bundleBefore.profile, getTodayIso());
+      await supabase
+        .from('profiles')
+        .update({
+          total_xp: bundleBefore.profile.totalXp + xpAwarded,
+          current_streak: nextProfile.currentStreak,
+          longest_streak: nextProfile.longestStreak,
+          last_active_date: nextProfile.lastActiveDate,
+        })
+        .eq('id', userId);
+    } else if (!input.passed) {
+      await supabase.from('challenge_attempts').insert({
+        user_id: userId,
+        track_id: input.trackId,
+        challenge_id: input.challengeId,
+        is_correct: false,
+        hints_used: input.hintsUsed ?? 0,
+        xp_earned: 0,
+      });
+    }
+
+    if (input.passed) {
+      await supabase
+        .from('mistake_bank')
+        .update({ resolved: true })
+        .eq('user_id', userId)
+        .eq('track_id', input.trackId)
+        .eq('challenge_id', input.challengeId);
+    } else {
+      const existingMistake = bundleBefore.mistakes.find(
+        (m) => m.challengeId === input.challengeId && m.trackId === input.trackId,
+      );
+      await supabase.from('mistake_bank').upsert(
+        {
+          user_id: userId,
+          track_id: input.trackId,
+          challenge_id: input.challengeId,
+          miss_count: (existingMistake?.missCount ?? 0) + 1,
+          resolved: false,
+          last_missed_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,track_id,challenge_id' },
+      );
+    }
+
+    const newlyUnlockedBadges: AchievementId[] = [];
+    if (
+      input.passed &&
+      input.chapterId === 'scipy-04' &&
+      !bundleBefore.badges.includes('bfgs-master')
+    ) {
+      await supabase
+        .from('user_badges')
+        .upsert({ user_id: userId, badge_id: 'bfgs-master' }, { onConflict: 'user_id,badge_id' });
+      newlyUnlockedBadges.push('bfgs-master');
+    }
+
+    const bundleAfter = await this.loadUserBundle(userId, bundleBefore.profile.email);
+    return { bundle: bundleAfter, xpAwarded, newlyUnlockedBadges };
+  }
+
+  async recordPyodideRun(userId: string): Promise<PyodideRunResult> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+    const before = await this.loadUserBundle(userId, '');
+    const newlyUnlockedBadges: AchievementId[] = [];
+
+    if (!before.badges.includes('first-script')) {
+      await supabase
+        .from('user_badges')
+        .upsert({ user_id: userId, badge_id: 'first-script' }, { onConflict: 'user_id,badge_id' });
+      newlyUnlockedBadges.push('first-script');
+    }
+
+    const nextProfile = applyStreakUpdate(before.profile, getTodayIso());
+    await supabase
+      .from('profiles')
+      .update({
+        current_streak: nextProfile.currentStreak,
+        longest_streak: nextProfile.longestStreak,
+        last_active_date: nextProfile.lastActiveDate,
+      })
+      .eq('id', userId);
+
+    const bundle = await this.loadUserBundle(userId, before.profile.email);
+    return { bundle, newlyUnlockedBadges };
+  }
+
+  async toggleBookmark(
+    userId: string,
+    bookmark: Omit<BookmarkRecord, 'createdAt'>,
+  ): Promise<UserBundle> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+    const existing = await supabase
+      .from('bookmarks')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('track_id', bookmark.trackId)
+      .eq('chapter_id', bookmark.chapterId)
+      .eq('block_id', bookmark.blockId)
+      .maybeSingle();
+
+    if (existing.data?.id) {
+      await supabase.from('bookmarks').delete().eq('id', existing.data.id);
+    } else {
+      await supabase.from('bookmarks').insert({
+        user_id: userId,
+        track_id: bookmark.trackId,
+        chapter_id: bookmark.chapterId,
+        block_id: bookmark.blockId,
+      });
+    }
+
+    const email = (await supabase.auth.getUser()).data.user?.email ?? '';
+    return this.loadUserBundle(userId, email);
+  }
+
   async verifyCertificateByCode(code: string): Promise<CertificateRecord | null> {
     if (!supabase) throw new Error('Supabase client is not configured.');
-    const { data, error } = await supabase.rpc('verify_certificate', { p_code: code });
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) return null;
+    const { data, error } = await supabase.rpc('verify_certificate', { p_code: normalized });
     if (error) throw error;
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) return null;

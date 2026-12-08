@@ -73,6 +73,7 @@ export function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/verify" element={<CertificateVerifyPage />} />
         <Route path="/verify/:code" element={<CertificateVerifyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

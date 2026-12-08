@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/ui/LogoMark';
+import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProgressStore } from '@/store/useProgressStore';
 
@@ -20,12 +21,19 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const profile = useAuthStore((s) => s.profile);
-  const { mistakes, studyPlan, certificates } = useProgressStore();
+  const { lessonProgress, mistakes, studyPlan, certificates } = useProgressStore();
 
   const openMistakesCount = mistakes.filter((m) => !m.resolved).length;
   const pace = PACE_CONFIG[studyPlan.paceMode];
-  const currentDay = Math.min(pace.totalDays, Math.max(1, studyPlan.completedDays.length + 1));
-  const pacePct = Math.round((currentDay / pace.totalDays) * 100);
+  const completedDaysCount = studyPlan.completedDays.length;
+  const pacePct = Math.min(100, Math.round((completedDaysCount / pace.totalDays) * 100));
+
+  const nextChapter =
+    SCIPY_CHAPTERS.find(
+      (ch) => !lessonProgress.some((p) => p.chapterId === ch.id && p.completed),
+    ) ?? SCIPY_CHAPTERS[0];
+  const hasStartedAny = lessonProgress.length > 0;
+  const streak = profile?.currentStreak ?? 0;
 
   const navItems = [
     {
@@ -125,18 +133,18 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
           {pace.label}
         </p>
         <p className="text-xs font-medium leading-4 text-[#14101A]">
-          Day {currentDay} of {pace.totalDays} &nbsp;&bull;&nbsp; {profile?.currentStreak ?? 0}d
-          streak
+          {completedDaysCount > 0 ? `Day ${completedDaysCount} of ${pace.totalDays}` : 'Ready to start'}
+          {streak > 0 ? `  •  ${streak}d streak` : ''}
         </p>
         <div className="h-1 w-full overflow-hidden rounded-full bg-[#D985A7]">
           <div className="h-full rounded-full bg-[#14101A]" style={{ width: `${pacePct}%` }} />
         </div>
         <Link
-          to="/tracks/scipy/lab"
+          to={`/tracks/scipy/lesson/${nextChapter.id}`}
           onClick={() => setMobileOpen(false)}
           className="inline-flex w-full items-center justify-center rounded-full bg-[#14101A] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-opacity hover:opacity-90"
         >
-          Continue Lab →
+          {hasStartedAny ? `Continue Ch. ${nextChapter.order} →` : `Start Ch. ${nextChapter.order} →`}
         </Link>
       </div>
     </div>

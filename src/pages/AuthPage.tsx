@@ -357,7 +357,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         <div className="text-center font-mono text-xs text-[#8A8496]">
           Row-level security enabled &nbsp;&middot;&nbsp;{' '}
           <Link
-            to="/verify/CWK-SCIPY-8492A1"
+            to="/verify"
             className="text-[#5D5768] underline decoration-[#CFC9D6] underline-offset-4 hover:text-[#14101A]"
           >
             Verify a diploma

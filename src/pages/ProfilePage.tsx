@@ -32,7 +32,7 @@ export const ProfilePage: React.FC = () => {
   const { badges, bookmarks, certificates } = useProgressStore();
   const { theme, setTheme, sfxEnabled, setSfxEnabled } = useUiStore();
 
-  const [displayName, setDisplayName] = useState(profile?.displayName ?? 'Christian Boyles');
+  const [displayName, setDisplayName] = useState(profile?.displayName ?? '');
   const [nameError, setNameError] = useState<string | null>(null);
   const [savedFlag, setSavedFlag] = useState(false);
 

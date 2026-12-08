@@ -5,37 +5,11 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { SfxToggle } from '@/components/ui/SfxToggle';
 import { StatPill } from '@/components/ui/StatPill';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { TRACK_REGISTRY } from '@/engine/trackRegistry';
+import { SCIPY_CHAPTERS, TRACK_REGISTRY } from '@/engine/trackRegistry';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProgressStore } from '@/store/useProgressStore';
 import { useUiStore } from '@/store/useUiStore';
-
-const WEEKLY_ACTIVITY = [
-  { day: 'MON', studyPct: 48, labPct: 38, active: false },
-  { day: 'TUE', studyPct: 58, labPct: 46, active: false },
-  { day: 'WED', studyPct: 46, labPct: 34, active: false },
-  { day: 'THU', studyPct: 92, labPct: 76, active: true },
-  { day: 'FRI', studyPct: 54, labPct: 40, active: false },
-  { day: 'SAT', studyPct: 60, labPct: 48, active: false },
-  { day: 'SUN', studyPct: 46, labPct: 36, active: false },
-];
-
-const DOT_MATRIX_COLS = [
-  { dots: 3, highlight: false },
-  { dots: 4, highlight: false },
-  { dots: 2, highlight: false },
-  { dots: 4, highlight: true },
-  { dots: 3, highlight: false },
-  { dots: 2, highlight: false },
-  { dots: 5, highlight: false },
-  { dots: 3, highlight: true },
-  { dots: 2, highlight: false },
-  { dots: 4, highlight: false },
-  { dots: 5, highlight: true },
-  { dots: 3, highlight: false },
-  { dots: 3, highlight: false },
-];
 
 const ROADMAP_CATEGORY_LABELS: Record<string, string> = {
   scipy: 'PYTHON • LIVE',
@@ -46,36 +20,124 @@ const ROADMAP_CATEGORY_LABELS: Record<string, string> = {
   pytorch: 'AI • PYTHON',
 };
 
-const TIMEFRAMES = ['Today', '7 Days', '30 Days'] as const;
+const WEEKDAY_LABELS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
+
+function getCurrentWeekDates(): { label: string; iso: string; isToday: boolean }[] {
+  const now = new Date();
+  const todayIso = now.toISOString().slice(0, 10);
+  const utcDay = now.getUTCDay(); // 0=Sun..6=Sat
+  const offsetFromMon = utcDay === 0 ? 6 : utcDay - 1;
+  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  monday.setUTCDate(monday.getUTCDate() - offsetFromMon);
+
+  return WEEKDAY_LABELS.map((label, idx) => {
+    const d = new Date(monday);
+    d.setUTCDate(monday.getUTCDate() + idx);
+    const iso = d.toISOString().slice(0, 10);
+    return { label, iso, isToday: iso === todayIso };
+  });
+}
 
 export const HubPage: React.FC = () => {
   usePageMeta('Course Hub — CodeWithK', 'Track your SciPy mastery, streak, and multi-track roadmap.');
 
   const profile = useAuthStore((s) => s.profile);
-  const { lessonProgress, mistakes } = useProgressStore();
+  const { lessonProgress, mistakes, completedChallengeIds, activityLog, quizBestPct } =
+    useProgressStore();
   const { theme, setShortcutsOpen } = useUiStore();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState('');
-  const [timeframeIdx, setTimeframeIdx] = useState(0);
-
   const isDark = theme === 'dark';
 
   const initials = useMemo(() => {
-    const name = profile?.displayName ?? 'CB';
+    const name = profile?.displayName ?? 'Learner';
     const parts = name.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return 'CK';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }, [profile?.displayName]);
 
+  const completedChapters = lessonProgress.filter((l) => l.completed).length;
   const openMistakes = mistakes.filter((m) => !m.resolved).length;
+  const solvedCount = completedChallengeIds.length;
 
   const overallMastery = useMemo(() => {
     if (lessonProgress.length === 0) return 0;
-    const sum = lessonProgress.reduce((acc, item) => acc + item.masteryPct, 0);
-    return Math.round(sum / 10);
+    const sum = SCIPY_CHAPTERS.reduce((acc, ch) => {
+      const found = lessonProgress.find((p) => p.chapterId === ch.id);
+      return acc + (found?.masteryPct ?? 0);
+    }, 0);
+    return Math.round(sum / SCIPY_CHAPTERS.length);
   }, [lessonProgress]);
+
+  const totalPyodideRuns = useMemo(
+    () =>
+      Object.values(activityLog).reduce((acc, entry) => acc + (entry?.runs ?? 0), 0),
+    [activityLog],
+  );
+
+  const domainBreakdown = useMemo(() => {
+    const avgFor = (ids: string[]) => {
+      const total = ids.reduce((acc, id) => {
+        const entry = lessonProgress.find((l) => l.chapterId === id);
+        return acc + (entry?.masteryPct ?? 0);
+      }, 0);
+      return Math.round(total / ids.length);
+    };
+    return [
+      {
+        label: 'Intro & Optimizers',
+        pct: avgFor(['scipy-01', 'scipy-02', 'scipy-03', 'scipy-04']),
+        barColor: 'bg-[var(--cwk-ink)]',
+      },
+      {
+        label: 'Sparse & Graphs',
+        pct: avgFor(['scipy-05', 'scipy-06']),
+        barColor: 'bg-[#8A8496]',
+      },
+      {
+        label: 'Spatial, Splines & Stats',
+        pct: avgFor(['scipy-07', 'scipy-08', 'scipy-09', 'scipy-10']),
+        barColor: 'bg-[var(--cwk-pink)]',
+      },
+    ];
+  }, [lessonProgress]);
+
+  const readinessPct =
+    quizBestPct === null ? overallMastery : Math.round((overallMastery + quizBestPct) / 2);
+
+  const chapterReadiness = useMemo(
+    () =>
+      SCIPY_CHAPTERS.map((ch) => {
+        const pct = lessonProgress.find((l) => l.chapterId === ch.id)?.masteryPct ?? 0;
+        const dots = pct === 0 ? 0 : Math.max(1, Math.round((pct / 100) * 5));
+        return { id: ch.id, title: ch.title, pct, dots, completed: pct >= 100 };
+      }),
+    [lessonProgress],
+  );
+
+  const nextChapter =
+    SCIPY_CHAPTERS.find(
+      (ch) => !lessonProgress.some((p) => p.chapterId === ch.id && p.completed),
+    ) ?? SCIPY_CHAPTERS[0];
+
+  const weeklyActivity = useMemo(() => {
+    const days = getCurrentWeekDates();
+    const mapped = days.map((d) => {
+      const entry = activityLog[d.iso] ?? { lessons: 0, runs: 0 };
+      return { ...d, lessons: entry.lessons, runs: entry.runs };
+    });
+    const maxVal = mapped.reduce((m, d) => Math.max(m, d.lessons, d.runs), 0);
+    return {
+      maxVal,
+      days: mapped.map((d) => ({
+        ...d,
+        lessonPct: maxVal > 0 && d.lessons > 0 ? Math.max(18, Math.round((d.lessons / maxVal) * 100)) : 0,
+        runPct: maxVal > 0 && d.runs > 0 ? Math.max(18, Math.round((d.runs / maxVal) * 100)) : 0,
+      })),
+    };
+  }, [activityLog]);
 
   const roadmapTracks = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -100,6 +162,10 @@ export const HubPage: React.FC = () => {
     [],
   );
 
+  const totalXp = profile?.totalXp ?? 0;
+  const currentStreak = profile?.currentStreak ?? 0;
+  const longestStreak = profile?.longestStreak ?? 0;
+
   return (
     <FluxAppShell>
       {/* Top Utility Row */}
@@ -119,10 +185,10 @@ export const HubPage: React.FC = () => {
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
-              {profile?.displayName ?? 'Christian Boyles'}
+              {profile?.displayName ?? 'Learner'}
             </span>
             <span className="text-xs font-medium leading-4 text-[var(--cwk-subtle)]">
-              {profile?.email ?? 'student@codewithk.dev'}
+              {profile?.email ?? ''}
             </span>
           </div>
         </Link>
@@ -152,7 +218,11 @@ export const HubPage: React.FC = () => {
             to="/tracks/scipy/mistakes"
             className="inline-flex h-[38px] items-center gap-1.5 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-3 font-mono text-xs text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-border-strong)]"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F6A9C6]" />
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                openMistakes > 0 ? 'bg-[#F6A9C6]' : 'bg-[var(--cwk-border-strong)]'
+              }`}
+            />
             <span>{openMistakes} queued</span>
           </Link>
 
@@ -172,13 +242,9 @@ export const HubPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setTimeframeIdx((prev) => (prev + 1) % TIMEFRAMES.length)}
-          className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-4 py-2 font-mono text-xs leading-[18px] text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-border-strong)]"
-        >
-          {todayFormatted} &nbsp;&bull;&nbsp; {TIMEFRAMES[timeframeIdx]} ▾
-        </button>
+        <div className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-4 py-2 font-mono text-xs leading-[18px] text-[var(--cwk-muted)]">
+          {todayFormatted}
+        </div>
       </div>
 
       {/* Flux Bento Grid */}
@@ -190,16 +256,16 @@ export const HubPage: React.FC = () => {
               Mastery Breakdown
             </p>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-baseline gap-2.5">
               <span className="font-display text-[36px] font-bold leading-[42px] tracking-[-0.015em] text-[var(--cwk-ink)]">
-                {(profile?.totalXp ?? 1240).toLocaleString()}
+                {totalXp.toLocaleString()}
               </span>
-              <span className="rounded-full bg-[var(--cwk-pink-soft)] px-2 py-1 font-mono text-xs leading-[18px] text-[var(--cwk-pink-ink)]">
-                +12% XP
+              <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
+                XP earned
               </span>
             </div>
 
-            {/* Overlapping Proportional Circles */}
+            {/* Overlapping Proportional Circles from Real Metrics */}
             <div className="relative mx-auto my-1 h-[208px] w-full max-w-[328px]">
               <div
                 className={`absolute left-[14px] top-[14px] flex h-[144px] w-[144px] flex-col items-center justify-center rounded-full border text-center ${
@@ -212,7 +278,7 @@ export const HubPage: React.FC = () => {
                   {overallMastery}%
                 </span>
                 <span className="text-xs font-medium leading-4 text-[var(--cwk-muted)]">
-                  SciPy Labs
+                  SciPy Mastery
                 </span>
               </div>
 
@@ -222,14 +288,14 @@ export const HubPage: React.FC = () => {
                 }`}
               >
                 <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
-                  92%
+                  {completedChapters}/10
                 </span>
                 <span
                   className={`text-xs font-medium leading-4 ${
                     isDark ? 'text-[#5D5768]' : 'text-[#9B96A8]'
                   }`}
                 >
-                  Boss Quiz
+                  Chapters
                 </span>
               </div>
 
@@ -238,18 +304,14 @@ export const HubPage: React.FC = () => {
                   isDark ? 'bg-[#F6A9C6]' : 'bg-[#F28CB4]'
                 }`}
               >
-                <span className="font-display text-[18px] font-bold leading-6">30+</span>
-                <span className="text-xs font-medium leading-4 text-[#14101A]">Drills</span>
+                <span className="font-display text-[18px] font-bold leading-6">{solvedCount}</span>
+                <span className="text-xs font-medium leading-4 text-[#14101A]">Solved</span>
               </div>
             </div>
           </div>
 
           <div className="flex flex-col gap-3">
-            {[
-              { label: 'Optimizers & Roots', pct: 85, barColor: 'bg-[var(--cwk-ink)]' },
-              { label: 'Sparse & Graphs', pct: 60, barColor: 'bg-[#8A8496]' },
-              { label: 'Stats & Splines', pct: 35, barColor: 'bg-[var(--cwk-pink)]' },
-            ].map((row) => (
+            {domainBreakdown.map((row) => (
               <div key={row.label} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-[18px] font-bold leading-6 text-[var(--cwk-ink)]">
@@ -261,7 +323,7 @@ export const HubPage: React.FC = () => {
                 </div>
                 <div className="h-[6px] w-full overflow-hidden rounded-full bg-[var(--cwk-elevated)]">
                   <div
-                    className={`h-full rounded-full ${row.barColor}`}
+                    className={`h-full rounded-full transition-all duration-300 ${row.barColor}`}
                     style={{ width: `${row.pct}%` }}
                   />
                 </div>
@@ -282,11 +344,13 @@ export const HubPage: React.FC = () => {
                 </span>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em] text-[var(--cwk-ink)]">
-                    {profile?.currentStreak ?? 7} days
+                    {currentStreak} {currentStreak === 1 ? 'day' : 'days'}
                   </span>
-                  <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
-                    Best {profile?.longestStreak ?? 12}d
-                  </span>
+                  {longestStreak > 0 && (
+                    <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
+                      Best {longestStreak}d
+                    </span>
+                  )}
                 </div>
               </article>
 
@@ -296,55 +360,75 @@ export const HubPage: React.FC = () => {
                 </span>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em] text-[var(--cwk-ink)]">
-                    5.8 hrs
+                    {solvedCount} solved
                   </span>
                   <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
-                    10 labs
+                    {totalPyodideRuns} runs
                   </span>
                 </div>
               </article>
             </div>
 
-            {/* Exam Readiness Index Dot-Matrix Card */}
+            {/* Exam Readiness Index Dot-Matrix Card (10 columns = 10 real SciPy Chapters) */}
             <article className="flex min-w-0 flex-1 flex-col justify-between gap-3 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5">
               <div>
                 <p className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-muted)]">
                   Exam Readiness Index
                 </p>
-                <div className="mt-2 flex items-center gap-2">
+                <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-display text-[36px] font-bold leading-[42px] tracking-[-0.015em] text-[var(--cwk-ink)]">
-                    78%
+                    {readinessPct}%
                   </span>
-                  <span className="rounded-full bg-[var(--cwk-pink-soft)] px-2 py-1 font-mono text-xs leading-[18px] text-[var(--cwk-pink-ink)]">
-                    +10%
-                  </span>
+                  {quizBestPct !== null && (
+                    <span className="rounded-full bg-[var(--cwk-pink-soft)] px-2 py-0.5 font-mono text-xs text-[var(--cwk-pink-ink)]">
+                      Quiz {quizBestPct}%
+                    </span>
+                  )}
                 </div>
               </div>
 
-              <div
-                className="flex items-end justify-between gap-2 pt-2"
-                role="img"
-                aria-label="Exam readiness index across 13 study checkpoints"
-              >
-                {DOT_MATRIX_COLS.map((col, colIdx) => (
-                  <div key={colIdx} className="flex flex-col-reverse items-center gap-1.5">
-                    {Array.from({ length: col.dots }).map((_, dotIdx) => (
-                      <span
-                        key={dotIdx}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          col.highlight
-                            ? isDark
-                              ? 'bg-[#F6A9C6]'
-                              : 'bg-[#F28CB4]'
-                            : isDark
-                              ? 'bg-[#2B2836]'
-                              : 'bg-[#DDD8E4]'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
+              {lessonProgress.length === 0 ? (
+                <p className="pt-2 text-xs leading-5 text-[var(--cwk-subtle)]">
+                  Complete SciPy lessons or challenges to track chapter-by-chapter exam readiness.
+                </p>
+              ) : (
+                <div
+                  className="flex items-end justify-between gap-2 pt-2"
+                  role="img"
+                  aria-label="Exam readiness across 10 SciPy chapters"
+                >
+                  {chapterReadiness.map((col) => (
+                    <div
+                      key={col.id}
+                      title={`${col.title}: ${col.pct}%`}
+                      className="flex flex-col-reverse items-center gap-1.5"
+                    >
+                      {col.dots === 0 ? (
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full ${
+                            isDark ? 'bg-[#1D1B24]' : 'bg-[#ECE8F2]'
+                          }`}
+                        />
+                      ) : (
+                        Array.from({ length: col.dots }).map((_, dotIdx) => (
+                          <span
+                            key={dotIdx}
+                            className={`h-2.5 w-2.5 rounded-full ${
+                              col.completed
+                                ? isDark
+                                  ? 'bg-[#F6A9C6]'
+                                  : 'bg-[#F28CB4]'
+                                : isDark
+                                  ? 'bg-[#3A3548]'
+                                  : 'bg-[#CFC9D6]'
+                            }`}
+                          />
+                        ))
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           </div>
 
@@ -355,10 +439,12 @@ export const HubPage: React.FC = () => {
                 Track #1: SciPy — Scientific Python Lab
               </h2>
               <Link
-                to="/tracks/scipy"
+                to={`/tracks/scipy/lesson/${nextChapter.id}`}
                 className="rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-all hover:brightness-95"
               >
-                Continue Ch. 4 →
+                {lessonProgress.length === 0
+                  ? `Start Ch. ${nextChapter.order} →`
+                  : `Continue Ch. ${nextChapter.order} →`}
               </Link>
             </div>
 
@@ -379,10 +465,10 @@ export const HubPage: React.FC = () => {
                 <span className="h-7 w-1 rounded-full bg-[#E6E2EA]" />
                 <div>
                   <div className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
-                    {Math.max(lessonProgress.length, 6)} / 10
+                    {completedChapters} / 10
                   </div>
                   <div className="text-xs font-medium leading-4 text-[#9B96A8]">
-                    Interactive Labs
+                    Chapters Completed
                   </div>
                 </div>
               </div>
@@ -400,36 +486,46 @@ export const HubPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <div className="grid h-[88px] grid-cols-7 items-end gap-2 sm:gap-4">
-                {WEEKLY_ACTIVITY.map((col) => (
-                  <div key={col.day} className="flex h-full items-end justify-center gap-1.5">
-                    <div
-                      className={`w-3.5 rounded-full sm:w-4 ${
-                        col.active ? 'bg-[#F6A9C6]' : 'bg-[#24212E]'
-                      }`}
-                      style={{ height: `${col.studyPct}%` }}
-                    />
-                    <div
-                      className={`w-3.5 rounded-full sm:w-4 ${
-                        col.active ? 'bg-[#E6E2EA]' : 'bg-[#1A1822]'
-                      }`}
-                      style={{ height: `${col.labPct}%` }}
-                    />
-                  </div>
-                ))}
+            {weeklyActivity.maxVal === 0 ? (
+              <div className="rounded-[10px] border border-[#22202B] bg-[#0B0A0F] px-4 py-5 text-center font-mono text-xs text-[#9B96A8]">
+                No lab activity recorded this week yet — open Chapter 1 to run live Python.
               </div>
-              <div className="grid grid-cols-7 gap-2 text-center font-mono text-xs leading-[18px] sm:gap-4">
-                {WEEKLY_ACTIVITY.map((col) => (
-                  <span
-                    key={col.day}
-                    className={col.active ? 'text-[#F6A9C6]' : 'text-[#676275]'}
-                  >
-                    {col.day}
-                  </span>
-                ))}
+            ) : (
+              <div className="flex flex-col gap-2">
+                <div className="grid h-[88px] grid-cols-7 items-end gap-2 sm:gap-4">
+                  {weeklyActivity.days.map((col) => (
+                    <div
+                      key={col.iso}
+                      title={`${col.label}: ${col.lessons} checks, ${col.runs} Python runs`}
+                      className="flex h-full items-end justify-center gap-1.5"
+                    >
+                      <div
+                        className={`w-3.5 rounded-full sm:w-4 ${
+                          col.isToday ? 'bg-[#F6A9C6]' : 'bg-[#2A2736]'
+                        }`}
+                        style={{ height: `${col.lessonPct}%` }}
+                      />
+                      <div
+                        className={`w-3.5 rounded-full sm:w-4 ${
+                          col.isToday ? 'bg-[#E6E2EA]' : 'bg-[#1D1B26]'
+                        }`}
+                        style={{ height: `${col.runPct}%` }}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7 gap-2 text-center font-mono text-xs leading-[18px] sm:gap-4">
+                  {weeklyActivity.days.map((col) => (
+                    <span
+                      key={col.iso}
+                      className={col.isToday ? 'text-[#F6A9C6]' : 'text-[#676275]'}
+                    >
+                      {col.label}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </article>
         </div>
       </section>

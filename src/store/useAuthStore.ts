@@ -17,6 +17,7 @@ interface AuthState {
   signInWithOAuth: (provider: 'google' | 'github') => Promise<void>;
   signInDemo: (email?: string) => Promise<void>;
   updateProfile: (patch: Partial<UserProfile>) => Promise<void>;
+  syncProfile: (profile: UserProfile) => void;
   completeOnboarding: (displayName: string, paceMode: StudyPaceMode, preferredView: 'split' | 'guide' | 'deck') => Promise<void>;
   signOut: () => Promise<void>;
   clearError: () => void;
@@ -180,6 +181,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch {
       set({ profile: current });
     }
+  },
+
+  syncProfile: (profile) => {
+    const current = get().profile;
+    set({
+      profile: current
+        ? { ...current, ...profile, email: profile.email || current.email }
+        : profile,
+    });
   },
 
   completeOnboarding: async (displayName, paceMode, preferredView) => {

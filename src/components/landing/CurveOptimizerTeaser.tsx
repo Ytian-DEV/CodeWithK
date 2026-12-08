@@ -1,5 +1,4 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { StatPill } from '@/components/ui/StatPill';
 
 interface DescentPoint {
   x: number;
@@ -112,7 +111,9 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
         <span className="text-[13px] font-semibold leading-[18px] text-[#F8F7FA]">
           scipy.optimize.minimize — BFGS
         </span>
-        <StatPill type="xp" label="+25 XP Demo" />
+        <span className="rounded-full border border-[#22202B] bg-[#191720] px-2.5 py-1 font-mono text-[11px] text-[#9B96A8]">
+          Live Math &bull; Interactive
+        </span>
       </div>
 
       {/* Block 2: Minimal Plot Canvas */}

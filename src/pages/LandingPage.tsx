@@ -48,7 +48,7 @@ export const LandingPage: React.FC = () => {
               Roadmap
             </Link>
             <Link
-              to="/verify/CWK-SCIPY-8492A1"
+              to="/verify"
               className="transition-colors hover:text-[#F8F7FA]"
             >
               Verify
@@ -149,10 +149,7 @@ export const LandingPage: React.FC = () => {
             </article>
 
             <article className="flex flex-col gap-2 rounded-[16px] border border-[#E6E2EA] bg-white p-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs leading-[18px] text-[#C7467B]">02</span>
-                <StatPill type="streak" label="7d Streak" />
-              </div>
+              <span className="font-mono text-xs leading-[18px] text-[#C7467B]">02</span>
               <h2 className="font-display text-[18px] font-bold leading-[24px] text-[#14101A]">
                 Active-Recall Arcade
               </h2>

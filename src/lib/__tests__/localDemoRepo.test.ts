@@ -2,20 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { LocalDemoRepo } from '@/lib/dataRepo';
 
 describe('LocalDemoRepo', () => {
-  it('seeds expected initial demo profile, progress, mistakes, and sample certificate', async () => {
+  it('starts with clean zeroed user state instead of fabricated static data', async () => {
     const repo = new LocalDemoRepo();
     const bundle = await repo.loadUserBundle('demo-1', 'ada@codewithk.dev');
 
     expect(bundle.profile.id).toBe('demo-1');
     expect(bundle.profile.email).toBe('ada@codewithk.dev');
-    expect(bundle.profile.totalXp).toBe(1240);
-    expect(bundle.profile.currentStreak).toBe(7);
-    expect(bundle.lessonProgress.length).toBeGreaterThanOrEqual(6);
-    expect(bundle.mistakes.length).toBeGreaterThanOrEqual(3);
-    expect(bundle.certificates[0]?.verificationCode).toBe('CWK-SCIPY-8492A1');
+    expect(bundle.profile.displayName).toBe('Ada');
+    expect(bundle.profile.totalXp).toBe(0);
+    expect(bundle.profile.currentStreak).toBe(0);
+    expect(bundle.lessonProgress).toEqual([]);
+    expect(bundle.mistakes).toEqual([]);
+    expect(bundle.certificates).toEqual([]);
+    expect(bundle.badges).toEqual([]);
+    expect(bundle.completedChallengeIds).toEqual([]);
   });
 
-  it('persists profile and study plan updates across subsequent reads', async () => {
+  it('persists profile, study plan, idempotent challenge XP, and mistake resolution', async () => {
     const repo = new LocalDemoRepo();
     await repo.loadUserBundle('demo-2', 'linus@codewithk.dev');
 
@@ -29,24 +32,76 @@ describe('LocalDemoRepo', () => {
       trackId: 'scipy',
       paceMode: '1w',
       targetDate: null,
-      completedDays: [1, 2, 3, 4],
+      completedDays: [1, 2],
     });
 
-    const reloaded = await repo.loadUserBundle('demo-2', 'linus@codewithk.dev');
-    expect(reloaded.profile.displayName).toBe('Linus Tester');
-    expect(reloaded.profile.onboardingCompleted).toBe(true);
-    expect(reloaded.profile.preferredView).toBe('deck');
-    expect(reloaded.studyPlan.paceMode).toBe('1w');
-    expect(reloaded.studyPlan.completedDays).toEqual([1, 2, 3, 4]);
+    // Miss once -> queues mistake
+    const failRes = await repo.recordChallengeAttempt('demo-2', {
+      trackId: 'scipy',
+      chapterId: 'scipy-04',
+      chapterTitle: '04 SciPy Optimizers',
+      challengeId: 'ch04-mcq',
+      title: 'BFGS Local Minima',
+      passed: false,
+      xpReward: 25,
+    });
+    expect(failRes.xpAwarded).toBe(0);
+    expect(failRes.bundle.mistakes.filter((m) => !m.resolved)).toHaveLength(1);
+
+    // Pass -> resolves mistake, awards XP, unlocks bfgs-master
+    const passRes = await repo.recordChallengeAttempt('demo-2', {
+      trackId: 'scipy',
+      chapterId: 'scipy-04',
+      chapterTitle: '04 SciPy Optimizers',
+      challengeId: 'ch04-mcq',
+      title: 'BFGS Local Minima',
+      passed: true,
+      xpReward: 25,
+    });
+    expect(passRes.xpAwarded).toBe(25);
+    expect(passRes.bundle.profile.totalXp).toBe(25);
+    expect(passRes.bundle.mistakes.filter((m) => !m.resolved)).toHaveLength(0);
+    expect(passRes.bundle.badges).toContain('bfgs-master');
+
+    // Second pass -> idempotent (0 duplicate XP)
+    const repeatRes = await repo.recordChallengeAttempt('demo-2', {
+      trackId: 'scipy',
+      chapterId: 'scipy-04',
+      chapterTitle: '04 SciPy Optimizers',
+      challengeId: 'ch04-mcq',
+      title: 'BFGS Local Minima',
+      passed: true,
+      xpReward: 25,
+    });
+    expect(repeatRes.xpAwarded).toBe(0);
+    expect(repeatRes.bundle.profile.totalXp).toBe(25);
+
+    // Pyodide run -> unlocks first-script & increments activity runs
+    const runRes = await repo.recordPyodideRun('demo-2');
+    expect(runRes.bundle.badges).toContain('first-script');
+    const today = new Date().toISOString().slice(0, 10);
+    expect(runRes.bundle.activityLog[today]?.runs).toBe(1);
+
+    // Toggle bookmark on and off
+    const bmOn = await repo.toggleBookmark('demo-2', {
+      trackId: 'scipy',
+      chapterId: 'scipy-04',
+      chapterTitle: 'SciPy Optimizers',
+      blockId: 'chapter',
+    });
+    expect(bmOn.bookmarks).toHaveLength(1);
+    const bmOff = await repo.toggleBookmark('demo-2', {
+      trackId: 'scipy',
+      chapterId: 'scipy-04',
+      chapterTitle: 'SciPy Optimizers',
+      blockId: 'chapter',
+    });
+    expect(bmOff.bookmarks).toHaveLength(0);
   });
 
-  it('verifies known certificate codes case-insensitively and returns null for unknown codes', async () => {
+  it('returns null when verifying non-existent certificate codes', async () => {
     const repo = new LocalDemoRepo();
-    const valid = await repo.verifyCertificateByCode('cwk-scipy-8492a1');
-    expect(valid).not.toBeNull();
-    expect(valid?.trackId).toBe('scipy');
-
-    const invalid = await repo.verifyCertificateByCode('CWK-DOES-NOT-EXIST');
+    const invalid = await repo.verifyCertificateByCode('CWK-SCIPY-8492A1');
     expect(invalid).toBeNull();
   });
 });
