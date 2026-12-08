@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FluxAppShell } from '@/components/layout/FluxAppShell';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -44,8 +44,19 @@ export const HubPage: React.FC = () => {
   const profile = useAuthStore((s) => s.profile);
   const { lessonProgress, mistakes, completedChallengeIds, activityLog, quizBestPct } =
     useProgressStore();
-  const { theme, setShortcutsOpen } = useUiStore();
+  const theme = useUiStore((s) => s.theme);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const [query, setQuery] = useState('');
   const isDark = theme === 'dark';
@@ -206,8 +217,8 @@ export const HubPage: React.FC = () => {
             />
             <button
               type="button"
-              onClick={() => setShortcutsOpen(true)}
-              title="Keyboard shortcuts (?)"
+              onClick={() => searchRef.current?.focus()}
+              title="Focus search (⌘K / Ctrl+K)"
               className="cursor-pointer rounded bg-[var(--cwk-elevated)] px-1.5 py-0.5 font-mono text-xs leading-[18px] text-[var(--cwk-subtle)] hover:text-[var(--cwk-ink)]"
             >
               ⌘K

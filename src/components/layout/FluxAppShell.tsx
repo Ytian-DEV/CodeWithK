@@ -189,7 +189,7 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
 
       {/* Full-Height / Full-Width Inner Rounded Viewport */}
       <div className="flex min-w-0 flex-1 flex-col p-2 sm:p-3 lg:pl-0">
-        <main className="min-h-full w-full flex-1 overflow-x-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-8">
+        <main id="main-content" className="min-h-full w-full flex-1 overflow-x-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-8">
           <div className="mx-auto w-full max-w-[1400px]">{children}</div>
         </main>
       </div>

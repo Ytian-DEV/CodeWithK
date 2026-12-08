@@ -1,33 +1,51 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
+import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { ShortcutsModal } from '@/components/ui/ShortcutsModal';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { AuthPage } from '@/pages/AuthPage';
-import { CertificateVerifyPage } from '@/pages/CertificateVerifyPage';
-import { HubPage } from '@/pages/HubPage';
 import { LandingPage } from '@/pages/LandingPage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
-import { ProfilePage } from '@/pages/ProfilePage';
-import { TrackPlaceholderPage } from '@/pages/TrackPlaceholderPage';
-import { TrackWorkspacePage } from '@/pages/TrackWorkspacePage';
 import { useAuthStore } from '@/store/useAuthStore';
+
+const AuthPage = lazy(() =>
+  import('@/pages/AuthPage').then((m) => ({ default: m.AuthPage })),
+);
+const HubPage = lazy(() =>
+  import('@/pages/HubPage').then((m) => ({ default: m.HubPage })),
+);
+const ProfilePage = lazy(() =>
+  import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+const TrackWorkspacePage = lazy(() =>
+  import('@/pages/TrackWorkspacePage').then((m) => ({ default: m.TrackWorkspacePage })),
+);
+const TrackPlaceholderPage = lazy(() =>
+  import('@/pages/TrackPlaceholderPage').then((m) => ({ default: m.TrackPlaceholderPage })),
+);
+const CertificateVerifyPage = lazy(() =>
+  import('@/pages/CertificateVerifyPage').then((m) => ({ default: m.CertificateVerifyPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+);
+
+const PageLoader: React.FC = () => (
+  <div className="flex min-h-screen w-full flex-col bg-[#111015] p-3 sm:p-4">
+    <div className="flex-1 space-y-4 rounded-[20px] border border-[#22202B] bg-[#191720] p-6">
+      <Skeleton className="h-10 w-48 rounded-xl" />
+      <Skeleton className="h-72 w-full rounded-2xl" />
+    </div>
+  </div>
+);
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { initialized, isAuthenticated } = useAuthStore();
   const location = useLocation();
 
   if (!initialized) {
-    return (
-      <div className="flex min-h-screen w-full flex-col bg-[#111015] p-3 sm:p-4">
-        <div className="flex-1 space-y-4 rounded-[20px] border border-[#22202B] bg-[#191720] p-6">
-          <Skeleton className="h-10 w-48 rounded-xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!isAuthenticated) {
@@ -46,49 +64,59 @@ export function App() {
 
   return (
     <>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<AuthPage mode="signin" />} />
-        <Route path="/signup" element={<AuthPage mode="signup" />} />
-        <Route
-          path="/hub"
-          element={
-            <ProtectedRoute>
-              <HubPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/tracks/scipy/*"
-          element={
-            <ProtectedRoute>
-              <TrackWorkspacePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/tracks/:trackId/*"
-          element={
-            <ProtectedRoute>
-              <TrackPlaceholderPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/verify" element={<CertificateVerifyPage />} />
-        <Route path="/verify/:code" element={<CertificateVerifyPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#F6A9C6] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#14101A]"
+      >
+        Skip to main content
+      </a>
+
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<AuthPage mode="signin" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+          <Route
+            path="/hub"
+            element={
+              <ProtectedRoute>
+                <HubPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tracks/scipy/*"
+            element={
+              <ProtectedRoute>
+                <TrackWorkspacePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tracks/:trackId/*"
+            element={
+              <ProtectedRoute>
+                <TrackPlaceholderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/verify" element={<CertificateVerifyPage />} />
+          <Route path="/verify/:code" element={<CertificateVerifyPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
 
       <OnboardingModal />
       <ShortcutsModal />
+      <OfflineBanner />
       <Analytics />
       <SpeedInsights />
     </>

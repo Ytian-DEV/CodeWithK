@@ -84,7 +84,7 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Full-Viewport Silk Editorial Stage */}
-      <main className="mx-2 mb-2 flex flex-1 flex-col justify-center rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3">
+      <main id="main-content" className="mx-2 mb-2 flex flex-1 flex-col justify-center rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3">
         <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-10 sm:px-10 lg:py-14">
           {/* Hero Section */}
           <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /signup
+Allow: /verify
+Disallow: /hub
+Disallow: /profile
+Disallow: /tracks
+
+Sitemap: https://codewithk.dev/sitemap.xml
