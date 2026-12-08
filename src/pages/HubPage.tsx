@@ -1,9 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Flame, Search, Terminal } from 'lucide-react';
 import { FluxAppShell } from '@/components/layout/FluxAppShell';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { MasteryRing } from '@/components/ui/MasteryRing';
 import { SfxToggle } from '@/components/ui/SfxToggle';
 import { StatPill } from '@/components/ui/StatPill';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -15,35 +13,63 @@ import { useProgressStore } from '@/store/useProgressStore';
 import { useUiStore } from '@/store/useUiStore';
 
 const WEEKLY_ACTIVITY = [
-  { day: 'Mon', mins: 42, drills: 26, active: false },
-  { day: 'Tue', mins: 58, drills: 38, active: false },
-  { day: 'Wed', mins: 34, drills: 22, active: false },
-  { day: 'Thu', mins: 76, drills: 54, active: true },
-  { day: 'Fri', mins: 48, drills: 31, active: false },
-  { day: 'Sat', mins: 62, drills: 40, active: false },
-  { day: 'Sun', mins: 51, drills: 34, active: false },
+  { day: 'MON', studyPct: 48, labPct: 38, active: false },
+  { day: 'TUE', studyPct: 58, labPct: 46, active: false },
+  { day: 'WED', studyPct: 46, labPct: 34, active: false },
+  { day: 'THU', studyPct: 92, labPct: 76, active: true },
+  { day: 'FRI', studyPct: 54, labPct: 40, active: false },
+  { day: 'SAT', studyPct: 60, labPct: 48, active: false },
+  { day: 'SUN', studyPct: 46, labPct: 36, active: false },
 ];
 
-const READINESS_COLS = [3, 4, 2, 5, 4, 6, 3, 5, 6, 4];
+const DOT_MATRIX_COLS = [
+  { dots: 3, highlight: false },
+  { dots: 4, highlight: false },
+  { dots: 2, highlight: false },
+  { dots: 4, highlight: true },
+  { dots: 3, highlight: false },
+  { dots: 2, highlight: false },
+  { dots: 5, highlight: false },
+  { dots: 3, highlight: true },
+  { dots: 2, highlight: false },
+  { dots: 4, highlight: false },
+  { dots: 5, highlight: true },
+  { dots: 3, highlight: false },
+  { dots: 3, highlight: false },
+];
+
+const ROADMAP_CATEGORY_LABELS: Record<string, string> = {
+  scipy: 'PYTHON • LIVE',
+  'python-core': 'PYTHON',
+  numpy: 'DATA',
+  pandas: 'DATA',
+  react: 'WEB • TS',
+  pytorch: 'AI • PYTHON',
+};
+
+const TIMEFRAMES = ['Today', '7 Days', '30 Days'] as const;
 
 export const HubPage: React.FC = () => {
   usePageMeta('Course Hub — CodeWithK', 'Track your SciPy mastery, streak, and multi-track roadmap.');
 
-  const { profile, isDemoMode } = useAuthStore();
-  const { lessonProgress, mistakes, badges } = useProgressStore();
-  const sfxEnabled = useUiStore((s) => s.sfxEnabled);
+  const profile = useAuthStore((s) => s.profile);
+  const { lessonProgress, mistakes } = useProgressStore();
+  const { theme, sfxEnabled, setShortcutsOpen } = useUiStore();
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState('');
+  const [timeframeIdx, setTimeframeIdx] = useState(0);
+
+  const isDark = theme === 'dark';
 
   const initials = useMemo(() => {
-    const name = profile?.displayName ?? 'Student';
+    const name = profile?.displayName ?? 'CB';
     const parts = name.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return 'CK';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }, [profile?.displayName]);
 
-  const completedChapters = lessonProgress.filter((l) => l.completed).length;
   const openMistakes = mistakes.filter((m) => !m.resolved).length;
 
   const overallMastery = useMemo(() => {
@@ -52,339 +78,411 @@ export const HubPage: React.FC = () => {
     return Math.round(sum / 10);
   }, [lessonProgress]);
 
-  const filteredTracks = useMemo(() => {
+  const roadmapTracks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return TRACK_REGISTRY;
+    if (!q) {
+      return TRACK_REGISTRY.filter((t) => t.id !== 'scipy');
+    }
     return TRACK_REGISTRY.filter(
       (t) =>
         t.title.toLowerCase().includes(q) ||
         t.shortTitle.toLowerCase().includes(q) ||
-        t.tagline.toLowerCase().includes(q) ||
         t.language.toLowerCase().includes(q),
     );
   }, [query]);
 
+  const todayFormatted = useMemo(
+    () =>
+      new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    [],
+  );
+
   return (
     <FluxAppShell>
-      {/* Top Utility Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--cwk-border)] pb-4">
+      {/* Top Utility Row */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to="/profile"
           onClick={() => sfx.click(sfxEnabled)}
-          className="flex items-center gap-3 rounded-xl pr-2 transition-opacity hover:opacity-85"
+          className="flex items-center gap-3 transition-opacity hover:opacity-85"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--cwk-pink)] font-display text-sm font-bold text-[var(--cwk-on-pink)]">
+          <div
+            className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-medium ${
+              isDark
+                ? 'border border-[#22202B] bg-[#191720] text-[#F6A9C6]'
+                : 'bg-[#14101A] text-[#F6A9C6]'
+            }`}
+          >
             {initials}
           </div>
-          <div>
-            <div className="text-sm font-semibold leading-tight text-[var(--cwk-ink)]">
-              {profile?.displayName ?? 'Student Explorer'}
-            </div>
-            <div className="font-mono text-xs text-[var(--cwk-muted)]">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
+              {profile?.displayName ?? 'Christian Boyles'}
+            </span>
+            <span className="text-xs font-medium leading-4 text-[var(--cwk-subtle)]">
               {profile?.email ?? 'student@codewithk.dev'}
-            </div>
+            </span>
           </div>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--cwk-muted)]" />
+          <div className="flex h-[38px] w-full items-center gap-2 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] pl-4 pr-2.5 sm:w-[300px]">
             <input
+              ref={searchRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter tracks..."
-              aria-label="Filter learning tracks"
-              className="w-44 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] py-1.5 pl-8 pr-3 text-xs text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] focus:border-[var(--cwk-pink)] focus:outline-none sm:w-56"
+              placeholder="Search SciPy, Python, labs…"
+              aria-label="Search tracks and labs"
+              className="min-w-0 flex-1 bg-transparent text-sm leading-[22px] text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              title="Keyboard shortcuts (?)"
+              className="cursor-pointer rounded bg-[var(--cwk-elevated)] px-1.5 py-0.5 font-mono text-xs leading-[18px] text-[var(--cwk-subtle)] hover:text-[var(--cwk-ink)]"
+            >
+              ⌘K
+            </button>
           </div>
 
-          <StatPill type="xp" label={`${(profile?.totalXp ?? 0).toLocaleString()} XP`} />
-          <StatPill type="streak" label={`${profile?.currentStreak ?? 0}d streak`} />
-          <StatPill type="badge" label={`${badges.length}/4 medals`} />
-          <ThemeToggle />
-          <SfxToggle />
+          <Link
+            to="/tracks/scipy/mistakes"
+            onClick={() => sfx.click(sfxEnabled)}
+            className="inline-flex h-[38px] items-center gap-1.5 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-3 font-mono text-xs text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-border-strong)]"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F6A9C6]" />
+            <span>{openMistakes} queued</span>
+          </Link>
+
+          <ThemeToggle className="h-[38px] w-[38px] rounded-full bg-[var(--cwk-surface)]" />
+          <SfxToggle className="h-[38px] w-[38px] rounded-full bg-[var(--cwk-surface)]" />
         </div>
       </div>
 
-      {/* Page Heading */}
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+      {/* Title Row */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.03em]">Learning Overview</h1>
-          <p className="mt-1 text-sm text-[var(--cwk-muted)]">
-            Track your SciPy syllabus mastery, active recall readiness, and upcoming engineering tracks.
+          <h1 className="font-display text-3xl font-bold leading-[42px] tracking-[-0.015em] text-[var(--cwk-ink)] sm:text-[36px]">
+            Learning Overview
+          </h1>
+          <p className="mt-1 text-sm leading-[22px] text-[var(--cwk-muted)]">
+            Build real mental models—not prompt habits.
           </p>
         </div>
-        {isDemoMode && (
-          <StatPill type="planned" label="Local Demo Mode • Saved in Browser" />
-        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            sfx.click(sfxEnabled);
+            setTimeframeIdx((prev) => (prev + 1) % TIMEFRAMES.length);
+          }}
+          className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-4 py-2 font-mono text-xs leading-[18px] text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-border-strong)]"
+        >
+          {todayFormatted} &nbsp;&bull;&nbsp; {TIMEFRAMES[timeframeIdx]} ▾
+        </button>
       </div>
 
-      {/* Flux-Inspired Asymmetric Bento Grid */}
-      <section className="mt-6 grid gap-4 lg:grid-cols-12">
-        {/* Card 1: Mastery Breakdown (Large left bento) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5 lg:col-span-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
-                Mastery Breakdown
-              </p>
-              <div className="mt-1 flex items-baseline gap-2.5">
-                <span className="font-display text-4xl font-bold">{overallMastery}%</span>
-                <span className="rounded-full border border-[#1F5C46] bg-[#0E261E] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#D1FAE5]">
-                  +12% wk
+      {/* Flux Bento Grid */}
+      <section className="mt-6 flex flex-col gap-4 lg:flex-row">
+        {/* Left Card: Mastery Breakdown */}
+        <article className="flex w-full shrink-0 flex-col justify-between gap-4 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 lg:w-[376px]">
+          <div className="flex flex-col gap-4">
+            <p className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-muted)]">
+              Mastery Breakdown
+            </p>
+
+            <div className="flex items-center gap-2.5">
+              <span className="font-display text-[36px] font-bold leading-[42px] tracking-[-0.015em] text-[var(--cwk-ink)]">
+                {(profile?.totalXp ?? 1240).toLocaleString()}
+              </span>
+              <span className="rounded-full bg-[var(--cwk-pink-soft)] px-2 py-1 font-mono text-xs leading-[18px] text-[var(--cwk-pink-ink)]">
+                +12% XP
+              </span>
+            </div>
+
+            {/* Overlapping Proportional Circles */}
+            <div className="relative mx-auto my-1 h-[208px] w-full max-w-[328px]">
+              <div
+                className={`absolute left-[14px] top-[14px] flex h-[144px] w-[144px] flex-col items-center justify-center rounded-full border text-center ${
+                  isDark
+                    ? 'border-[#322F3D] bg-[#1B1924] text-[#F8F7FA]'
+                    : 'border-[#D4CEDC] bg-[#E6E2EA] text-[#14101A]'
+                }`}
+              >
+                <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
+                  {overallMastery}%
+                </span>
+                <span className="text-xs font-medium leading-4 text-[var(--cwk-muted)]">
+                  SciPy Labs
                 </span>
               </div>
+
+              <div
+                className={`absolute right-[12px] top-[24px] flex h-[118px] w-[118px] flex-col items-center justify-center rounded-full text-center ${
+                  isDark ? 'bg-[#F8F7FA] text-[#14101A]' : 'bg-[#14101A] text-[#F8F7FA]'
+                }`}
+              >
+                <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
+                  92%
+                </span>
+                <span
+                  className={`text-xs font-medium leading-4 ${
+                    isDark ? 'text-[#5D5768]' : 'text-[#9B96A8]'
+                  }`}
+                >
+                  Boss Quiz
+                </span>
+              </div>
+
+              <div
+                className={`absolute bottom-[8px] left-[114px] flex h-[88px] w-[88px] flex-col items-center justify-center rounded-full text-center text-[#14101A] ${
+                  isDark ? 'bg-[#F6A9C6]' : 'bg-[#F28CB4]'
+                }`}
+              >
+                <span className="font-display text-[18px] font-bold leading-6">30+</span>
+                <span className="text-xs font-medium leading-4 text-[#14101A]">Drills</span>
+              </div>
             </div>
-            <MasteryRing percent={overallMastery} size={36} strokeWidth={3} />
           </div>
 
-          {/* Monochrome + Obsidian + Sakura Venn Bubbles (strictly non-slop, zero purple) */}
-          <div className="my-5 flex items-center justify-center py-2">
-            <div className="relative h-44 w-64">
-              <div className="absolute left-2 top-2 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-[var(--cwk-border-strong)] bg-[var(--cwk-elevated)] text-center text-[var(--cwk-ink)]">
-                <span className="font-display text-xl font-bold">45%</span>
-                <span className="font-mono text-[10px] text-[var(--cwk-muted)]">Chapters</span>
-              </div>
-              <div className="absolute right-2 top-4 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-[#322F3D] bg-[#14101A] text-center text-[#F8F7FA]">
-                <span className="font-display text-lg font-bold">30%</span>
-                <span className="font-mono text-[10px] text-[#9B96A8]">Labs</span>
-              </div>
-              <div className="absolute bottom-1 left-20 flex h-20 w-20 flex-col items-center justify-center rounded-full border border-[#F28CB4] bg-[#F6A9C6] text-center text-[#14101A]">
-                <span className="font-display text-base font-bold">25%</span>
-                <span className="font-mono text-[10px] font-semibold">Quiz</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3">
             {[
-              { label: 'Core Chapters', pct: 60, barClass: 'bg-[var(--cwk-ink)]' },
-              { label: 'Live Lab Drills', pct: 48, barClass: 'bg-[var(--cwk-pink)]' },
-              { label: 'Quiz Readiness', pct: 78, barClass: 'bg-[var(--cwk-mint)]' },
+              { label: 'Optimizers & Roots', pct: 85, barColor: 'bg-[var(--cwk-ink)]' },
+              { label: 'Sparse & Graphs', pct: 60, barColor: 'bg-[#8A8496]' },
+              { label: 'Stats & Splines', pct: 35, barColor: 'bg-[var(--cwk-pink)]' },
             ].map((row) => (
-              <div key={row.label} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[var(--cwk-muted)]">{row.label}</span>
-                  <span className="font-mono font-semibold text-[var(--cwk-ink)]">{row.pct}%</span>
+              <div key={row.label} className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-[18px] font-bold leading-6 text-[var(--cwk-ink)]">
+                    {row.pct}%
+                  </span>
+                  <span className="text-xs font-medium leading-4 text-[var(--cwk-muted)]">
+                    {row.label}
+                  </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--cwk-elevated)]">
-                  <div className={`h-full rounded-full ${row.barClass}`} style={{ width: `${row.pct}%` }} />
+                <div className="h-[6px] w-full overflow-hidden rounded-full bg-[var(--cwk-elevated)]">
+                  <div
+                    className={`h-full rounded-full ${row.barColor}`}
+                    style={{ width: `${row.pct}%` }}
+                  />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </article>
 
-        {/* Right 7 columns: Top small metrics + Dot Matrix + Nested Obsidian SciPy Card */}
-        <div className="grid gap-4 lg:col-span-7 lg:grid-cols-12">
-          {/* Card 2: Daily Streak + Lab Practice stacked */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-1">
-            <div className="rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
+        {/* Right Bento Column */}
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          {/* Top Sub-Row */}
+          <div className="flex flex-col gap-4 sm:flex-row">
+            {/* Stacked Compact Metrics */}
+            <div className="flex shrink-0 flex-col gap-4 sm:w-[232px]">
+              <article className="flex flex-col gap-2 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-5 py-4">
+                <span className="text-xs font-medium leading-4 text-[var(--cwk-muted)]">
                   Daily Streak
-                </p>
-                <Flame className="h-4 w-4 text-[var(--cwk-apricot)]" />
-              </div>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="font-display text-3xl font-bold">
-                  {profile?.currentStreak ?? 0} days
                 </span>
-                <span className="font-mono text-xs text-[var(--cwk-muted)]">
-                  Best: {profile?.longestStreak ?? 0}d
-                </span>
-              </div>
-            </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em] text-[var(--cwk-ink)]">
+                    {profile?.currentStreak ?? 7} days
+                  </span>
+                  <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
+                    Best {profile?.longestStreak ?? 12}d
+                  </span>
+                </div>
+              </article>
 
-            <div className="rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
+              <article className="flex flex-col gap-2 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-5 py-4">
+                <span className="text-xs font-medium leading-4 text-[var(--cwk-muted)]">
                   Lab Practice
-                </p>
-                <Terminal className="h-4 w-4 text-[var(--cwk-pink-ink)]" />
-              </div>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="font-display text-3xl font-bold">{completedChapters}/10</span>
-                <Link
-                  to="/tracks/scipy/mistakes"
-                  className="font-mono text-xs font-medium text-[var(--cwk-pink-ink)] hover:underline"
-                >
-                  {openMistakes} mistakes queued
-                </Link>
-              </div>
+                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em] text-[var(--cwk-ink)]">
+                    5.8 hrs
+                  </span>
+                  <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
+                    10 labs
+                  </span>
+                </div>
+              </article>
             </div>
-          </div>
 
-          {/* Card 3: Exam Readiness Index (Monochrome + Sakura Dot-Matrix) */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5 lg:col-span-6">
-            <div>
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
+            {/* Exam Readiness Index Dot-Matrix Card */}
+            <article className="flex min-w-0 flex-1 flex-col justify-between gap-3 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5">
+              <div>
+                <p className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-muted)]">
                   Exam Readiness Index
                 </p>
-                <span className="rounded-full border border-[#6E324F] bg-[#2A1722] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#FCE7F3]">
-                  Mock Ready
-                </span>
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="font-display text-[36px] font-bold leading-[42px] tracking-[-0.015em] text-[var(--cwk-ink)]">
+                    78%
+                  </span>
+                  <span className="rounded-full bg-[var(--cwk-pink-soft)] px-2 py-1 font-mono text-xs leading-[18px] text-[var(--cwk-pink-ink)]">
+                    +10%
+                  </span>
+                </div>
               </div>
-              <div className="mt-1 font-display text-3xl font-bold">78%</div>
-            </div>
 
-            <div
-              className="mt-4 grid grid-cols-10 gap-1.5"
-              role="img"
-              aria-label="Exam readiness dot-matrix chart across 10 SciPy modules"
-            >
-              {READINESS_COLS.map((filled, colIdx) => (
-                <div key={colIdx} className="flex flex-col-reverse gap-1.5">
-                  {Array.from({ length: 6 }).map((_, rowIdx) => {
-                    const isFilled = rowIdx < filled;
-                    const isPeak = isFilled && rowIdx >= 4;
-                    return (
+              <div
+                className="flex items-end justify-between gap-2 pt-2"
+                role="img"
+                aria-label="Exam readiness index across 13 study checkpoints"
+              >
+                {DOT_MATRIX_COLS.map((col, colIdx) => (
+                  <div key={colIdx} className="flex flex-col-reverse items-center gap-1.5">
+                    {Array.from({ length: col.dots }).map((_, dotIdx) => (
                       <span
-                        key={rowIdx}
-                        className={`h-2.5 w-full rounded-full ${
-                          isPeak
-                            ? 'bg-[var(--cwk-pink)]'
-                            : isFilled
-                              ? 'bg-[var(--cwk-border-strong)]'
-                              : 'bg-[var(--cwk-elevated)]'
+                        key={dotIdx}
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          col.highlight
+                            ? isDark
+                              ? 'bg-[#F6A9C6]'
+                              : 'bg-[#F28CB4]'
+                            : isDark
+                              ? 'bg-[#2B2836]'
+                              : 'bg-[#DDD8E4]'
                         }`}
                       />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </article>
           </div>
 
-          {/* Card 4: Nested Velvet Obsidian Track #1 Card */}
-          <div className="rounded-2xl border border-[#22202B] bg-[#111015] p-5 text-[#F8F7FA] lg:col-span-12">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <StatPill type="live" label="Track #1 • Live" />
-                  <span className="font-mono text-xs text-[#9B96A8]">17 Syllabus Modules</span>
-                </div>
-                <h2 className="font-display text-xl font-bold">
-                  SciPy — Scientific Python Lab
-                </h2>
-                <p className="text-xs text-[#9B96A8]">
-                  Next up: Ch. 04 SciPy Optimizers • BFGS &amp; local-minima convergence
-                </p>
-              </div>
-
+          {/* Nested Obsidian Card: Track #1 SciPy */}
+          <article className="flex flex-1 flex-col justify-between gap-4 rounded-[16px] border border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-[18px] font-bold leading-6 text-[#F8F7FA]">
+                Track #1: SciPy — Scientific Python Lab
+              </h2>
               <Link
-                to="/tracks/scipy/lesson/scipy-04"
+                to="/tracks/scipy"
                 onClick={() => sfx.click(sfxEnabled)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F6A9C6] px-4 py-2 text-xs font-semibold text-[#09080C] transition-opacity hover:opacity-90"
+                className="rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-all hover:brightness-95"
               >
                 Continue Ch. 4 →
               </Link>
             </div>
 
-            {/* Weekly Paired Pill Bars */}
-            <div className="mt-5 grid grid-cols-7 items-end gap-3 border-t border-[#22202B] pt-4">
-              {WEEKLY_ACTIVITY.map((col) => (
-                <div key={col.day} className="flex flex-col items-center gap-2">
-                  <div className="flex h-20 items-end gap-1.5">
+            <div className="flex flex-wrap items-center gap-8">
+              <div className="flex items-center gap-2">
+                <span className="h-7 w-1 rounded-full bg-[#F6A9C6]" />
+                <div>
+                  <div className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
+                    {overallMastery}%
+                  </div>
+                  <div className="text-xs font-medium leading-4 text-[#9B96A8]">
+                    Chapters Mastered
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="h-7 w-1 rounded-full bg-[#E6E2EA]" />
+                <div>
+                  <div className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
+                    {Math.max(lessonProgress.length, 6)} / 10
+                  </div>
+                  <div className="text-xs font-medium leading-4 text-[#9B96A8]">
+                    Interactive Labs
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="h-7 w-1 rounded-full bg-[#676275]" />
+                <div>
+                  <div className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em]">
+                    {openMistakes}
+                  </div>
+                  <div className="text-xs font-medium leading-4 text-[#9B96A8]">
+                    Mistakes Queued
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <div className="grid h-[88px] grid-cols-7 items-end gap-2 sm:gap-4">
+                {WEEKLY_ACTIVITY.map((col) => (
+                  <div key={col.day} className="flex h-full items-end justify-center gap-1.5">
                     <div
-                      className={`w-3 rounded-full ${col.active ? 'bg-[#F6A9C6]' : 'bg-[#2A2734]'}`}
-                      style={{ height: `${Math.round((col.mins / 80) * 100)}%` }}
-                      title={`${col.mins} study mins`}
+                      className={`w-3.5 rounded-full sm:w-4 ${
+                        col.active ? 'bg-[#F6A9C6]' : 'bg-[#24212E]'
+                      }`}
+                      style={{ height: `${col.studyPct}%` }}
                     />
                     <div
-                      className={`w-3 rounded-full ${col.active ? 'bg-[#F8F7FA]' : 'bg-[#3A3648]'}`}
-                      style={{ height: `${Math.round((col.drills / 80) * 100)}%` }}
-                      title={`${col.drills} drills completed`}
+                      className={`w-3.5 rounded-full sm:w-4 ${
+                        col.active ? 'bg-[#E6E2EA]' : 'bg-[#1A1822]'
+                      }`}
+                      style={{ height: `${col.labPct}%` }}
                     />
                   </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-2 text-center font-mono text-xs leading-[18px] sm:gap-4">
+                {WEEKLY_ACTIVITY.map((col) => (
                   <span
-                    className={`font-mono text-[10px] ${
-                      col.active ? 'font-bold text-[#F6A9C6]' : 'text-[#676275]'
-                    }`}
+                    key={col.day}
+                    className={col.active ? 'text-[#F6A9C6]' : 'text-[#676275]'}
                   >
                     {col.day}
                   </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
       {/* Multi-Track Roadmap Strip */}
-      <section className="mt-8 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-xl font-bold">Multi-Track Roadmap</h2>
-            <p className="text-xs text-[var(--cwk-muted)]">
-              Modular CS &amp; engineering tracks sharing one mastery engine.
-            </p>
-          </div>
-          <span className="font-mono text-xs text-[var(--cwk-muted)]">
-            {filteredTracks.length} track{filteredTracks.length === 1 ? '' : 's'} shown
+      <section className="mt-6 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-display text-[18px] font-bold leading-6 text-[var(--cwk-ink)]">
+            Multi-Track Roadmap
+          </h2>
+          <span className="text-xs font-medium leading-4 text-[var(--cwk-subtle)]">
+            Modular engine ready for more languages &amp; frameworks
           </span>
         </div>
 
-        {filteredTracks.length === 0 ? (
+        {roadmapTracks.length === 0 ? (
           <EmptyState
             title="No matching tracks"
-            description={`No engineering tracks matched "${query}". Clear the search box to view all 6 roadmap tracks.`}
+            description={`No engineering tracks matched "${query}".`}
             actionLabel="Clear Filter"
             onAction={() => setQuery('')}
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTracks.map((track) => {
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {roadmapTracks.map((track) => {
               const isLive = track.status === 'live';
               return (
-                <div
+                <Link
                   key={track.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5 transition-colors hover:border-[var(--cwk-border-strong)]"
+                  to={`/tracks/${track.id}`}
+                  onClick={() => sfx.click(sfxEnabled)}
+                  className="flex flex-col gap-2 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4 transition-colors hover:border-[var(--cwk-border-strong)]"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <StatPill
-                        type={isLive ? 'live' : 'planned'}
-                        label={isLive ? 'Live Now' : 'Planned'}
-                      />
-                      <span className="font-mono text-[11px] text-[var(--cwk-muted)]">
-                        {track.moduleCount} modules
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 font-display text-lg font-bold text-[var(--cwk-ink)]">
-                      {track.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--cwk-muted)]">
-                      {track.tagline}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-[var(--cwk-border)] pt-3">
-                    <span className="font-mono text-[11px] text-[var(--cwk-subtle)]">
-                      {track.language}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
+                      {ROADMAP_CATEGORY_LABELS[track.id] ?? track.language.toUpperCase()}
                     </span>
-                    {isLive ? (
-                      <Link
-                        to={`/tracks/${track.id}`}
-                        onClick={() => sfx.click(sfxEnabled)}
-                        className="inline-flex items-center gap-1 rounded-full bg-[var(--cwk-pink)] px-3 py-1 text-xs font-semibold text-[var(--cwk-on-pink)] transition-opacity hover:opacity-90"
-                      >
-                        Open Track
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
-                    ) : (
-                      <Link
-                        to={`/tracks/${track.id}`}
-                        className="font-mono text-xs font-medium text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]"
-                      >
-                        Preview Syllabus →
-                      </Link>
-                    )}
+                    <StatPill
+                      type={isLive ? 'live' : 'planned'}
+                      label={isLive ? 'Live' : 'Planned'}
+                    />
                   </div>
-                </div>
+                  <span className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
+                    {track.shortTitle}
+                  </span>
+                </Link>
               );
             })}
           </div>

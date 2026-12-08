@@ -17,14 +17,14 @@ interface UiState {
 }
 
 function getInitialTheme(): ThemeId {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const saved = window.localStorage.getItem('cwk:theme');
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
     // ignore
   }
-  return 'dark';
+  return 'light';
 }
 
 function applyThemeToDom(theme: ThemeId) {

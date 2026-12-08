@@ -1,212 +1,181 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Award,
-  BookOpen,
-  Compass,
-  HelpCircle,
-  LogOut,
-  Menu,
-  RotateCcw,
-  User,
-  X,
-} from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/ui/LogoMark';
+import { sfx } from '@/lib/sfx';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProgressStore } from '@/store/useProgressStore';
 import { useUiStore } from '@/store/useUiStore';
-import { sfx } from '@/lib/sfx';
 
 interface FluxAppShellProps {
   children: React.ReactNode;
 }
 
-const PACE_LABELS = {
-  '1w': '1-Week Sprint',
-  '2w': '2-Week Balanced',
-  '4w': '4-Week Deep Dive',
+const PACE_CONFIG = {
+  '1w': { label: '1-Week Cram Sprint', totalDays: 7 },
+  '2w': { label: '2-Week Exam Sprint', totalDays: 14 },
+  '4w': { label: '4-Week Deep Study', totalDays: 28 },
 } as const;
 
 export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
   const location = useLocation();
-  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { signOut } = useAuthStore();
+  const profile = useAuthStore((s) => s.profile);
   const { mistakes, studyPlan, certificates } = useProgressStore();
-  const { sfxEnabled, setShortcutsOpen } = useUiStore();
+  const sfxEnabled = useUiStore((s) => s.sfxEnabled);
 
   const openMistakesCount = mistakes.filter((m) => !m.resolved).length;
+  const pace = PACE_CONFIG[studyPlan.paceMode];
+  const currentDay = Math.min(pace.totalDays, Math.max(1, studyPlan.completedDays.length + 1));
+  const pacePct = Math.round((currentDay / pace.totalDays) * 100);
 
   const navItems = [
     {
-      label: 'Course Hub',
+      label: 'Overview',
       to: '/hub',
-      icon: Compass,
       active: location.pathname === '/hub',
-      badge: undefined as number | undefined,
+      badge: openMistakesCount > 0 && location.pathname === '/hub' ? openMistakesCount : undefined,
     },
     {
-      label: 'SciPy Lab',
+      label: 'SciPy Track',
       to: '/tracks/scipy',
-      icon: BookOpen,
       active:
-        location.pathname.startsWith('/tracks/scipy') &&
-        !location.pathname.includes('/mistakes'),
+        location.pathname === '/tracks/scipy' ||
+        location.pathname.startsWith('/tracks/scipy/lesson'),
       badge: undefined as number | undefined,
     },
     {
-      label: 'Mistake Bank',
+      label: 'Pyodide Lab',
+      to: '/tracks/scipy/lab',
+      active: location.pathname.includes('/tracks/scipy/lab'),
+      badge: undefined as number | undefined,
+    },
+    {
+      label: 'Mistakes Vault',
       to: '/tracks/scipy/mistakes',
-      icon: RotateCcw,
       active: location.pathname.includes('/mistakes'),
       badge: openMistakesCount > 0 ? openMistakesCount : undefined,
     },
     {
-      label: 'Certificates',
-      to: certificates[0] ? `/verify/${certificates[0].verificationCode}` : '/profile#certificates',
-      icon: Award,
-      active: location.pathname.startsWith('/verify'),
-      badge: certificates.length > 0 ? certificates.length : undefined,
+      label: 'Flashcards',
+      to: '/tracks/scipy/deck',
+      active: location.pathname.includes('/deck'),
+      badge: undefined as number | undefined,
     },
     {
-      label: 'Profile',
+      label: 'Certificates',
+      to: certificates[0] ? `/verify/${certificates[0].verificationCode}` : '/profile#certificates',
+      active: location.pathname.startsWith('/verify'),
+      badge: undefined as number | undefined,
+    },
+    {
+      label: 'Settings',
       to: '/profile',
-      icon: User,
       active: location.pathname === '/profile',
       badge: undefined as number | undefined,
     },
   ];
 
-  const handleSignOut = async () => {
-    sfx.click(sfxEnabled);
-    await signOut();
-    navigate('/');
-  };
-
   const renderSidebarBody = () => (
     <div className="flex h-full flex-col justify-between gap-6">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between px-2 pt-1">
-          <Link to="/hub" className="inline-flex items-center" onClick={() => setMobileOpen(false)}>
-            <LogoMark variant="dark" showWordmark size="sm" />
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between pl-1">
+          <Link
+            to="/hub"
+            onClick={() => setMobileOpen(false)}
+            className="inline-flex items-center"
+          >
+            <LogoMark variant="dark" showWordmark size="lg" />
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#22202B] text-[#9B96A8] hover:text-[#F8F7FA] lg:hidden cursor-pointer"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#22202B] text-[#9B96A8] hover:text-[#F8F7FA] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav aria-label="Workspace navigation" className="space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.label}
-                to={item.to}
-                onClick={() => {
-                  sfx.click(sfxEnabled);
-                  setMobileOpen(false);
-                }}
-                className={`flex items-center justify-between rounded-full px-3.5 py-2.5 text-[13px] transition-colors ${
-                  item.active
-                    ? 'bg-[#F8F7FA] font-semibold text-[#14101A]'
-                    : 'font-medium text-[#9B96A8] hover:bg-[#191720] hover:text-[#F8F7FA]'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
+        <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              onClick={() => {
+                sfx.click(sfxEnabled);
+                setMobileOpen(false);
+              }}
+              className={`flex items-center justify-between gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold leading-[18px] transition-colors ${
+                item.active
+                  ? 'bg-[#F8F7FA] text-[#14101A]'
+                  : 'text-[#9B96A8] hover:text-[#F8F7FA]'
+              }`}
+            >
+              <span>{item.label}</span>
+              {item.badge !== undefined && (
+                <span className="rounded-full bg-[#F6A9C6] px-[7px] py-[2px] font-mono text-xs leading-[18px] text-[#14101A]">
+                  {item.badge}
                 </span>
-                {item.badge !== undefined && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
-                      item.active
-                        ? 'bg-[#F6A9C6] text-[#14101A]'
-                        : 'bg-[#191720] text-[#F6A9C6] border border-[#22202B]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+              )}
+            </Link>
+          ))}
         </nav>
       </div>
 
-      <div className="space-y-3">
-        <div className="rounded-2xl bg-[#F6A9C6] p-4 text-[#14101A]">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#14101A]/75">
-            {PACE_LABELS[studyPlan.paceMode]}
-          </p>
-          <p className="mt-1 font-display text-sm font-bold leading-snug">
-            Next: Ch. 04 Optimizers
-          </p>
-          <p className="mt-1 text-xs text-[#14101A]/80">
-            Resume your BFGS convergence drill right where you left off.
-          </p>
-          <Link
-            to="/tracks/scipy/lesson/scipy-04"
-            onClick={() => {
-              sfx.click(sfxEnabled);
-              setMobileOpen(false);
-            }}
-            className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-[#14101A] px-3.5 py-2 text-xs font-semibold text-[#F8F7FA] transition-opacity hover:opacity-90"
-          >
-            Continue Lab →
-          </Link>
+      {/* Bottom Sakura Sprint Card */}
+      <div className="flex flex-col gap-3 rounded-[16px] bg-[#F6A9C6] p-4 text-[#14101A]">
+        <p className="font-mono text-xs leading-[18px] text-[#14101A]">STUDY PACE</p>
+        <p className="font-display text-[18px] font-bold leading-6 text-[#14101A]">
+          {pace.label}
+        </p>
+        <p className="text-xs font-medium leading-4 text-[#14101A]">
+          Day {currentDay} of {pace.totalDays} &nbsp;&bull;&nbsp; {profile?.currentStreak ?? 0}d
+          streak
+        </p>
+        <div className="h-1 w-full overflow-hidden rounded-full bg-[#D985A7]">
+          <div
+            className="h-full rounded-full bg-[#14101A]"
+            style={{ width: `${pacePct}%` }}
+          />
         </div>
-
-        <div className="flex items-center justify-between gap-2 px-1">
-          <button
-            type="button"
-            onClick={() => setShortcutsOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-[#9B96A8] hover:text-[#F8F7FA] cursor-pointer"
-          >
-            <HelpCircle className="h-3.5 w-3.5" />
-            <span>Shortcuts</span>
-            <kbd className="rounded border border-[#22202B] bg-[#191720] px-1 font-mono text-[10px]">
-              ?
-            </kbd>
-          </button>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-[#9B96A8] hover:text-[#FB7185] cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign out</span>
-          </button>
-        </div>
+        <Link
+          to="/tracks/scipy/lab"
+          onClick={() => {
+            sfx.click(sfxEnabled);
+            setMobileOpen(false);
+          }}
+          className="inline-flex w-full items-center justify-center rounded-full bg-[#14101A] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-opacity hover:opacity-90"
+        >
+          Continue Lab →
+        </Link>
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-[#09080C] p-2 sm:p-4">
-      <div className="mx-auto flex min-h-[calc(100vh-1rem)] max-w-[1440px] flex-col rounded-[24px] border border-[#22202B] bg-[#111015] p-2 sm:min-h-[calc(100vh-2rem)] sm:p-3 lg:flex-row lg:gap-3">
+      <div className="mx-auto flex min-h-[calc(100vh-1rem)] max-w-[1440px] flex-col rounded-[24px] bg-[#111015] p-3 sm:min-h-[calc(100vh-2rem)] sm:p-4 lg:flex-row lg:gap-4">
         {/* Mobile header bar inside Obsidian Shell */}
-        <div className="mb-2 flex items-center justify-between px-2 py-1 lg:hidden">
+        <div className="mb-3 flex items-center justify-between px-1 py-1 lg:hidden">
           <Link to="/hub" className="inline-flex items-center">
-            <LogoMark variant="dark" showWordmark size="sm" />
+            <LogoMark variant="dark" showWordmark size="md" />
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#22202B] bg-[#191720] text-[#F8F7FA] cursor-pointer"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#22202B] bg-[#191720] text-[#F8F7FA]"
           >
             <Menu className="h-4 w-4" />
           </button>
         </div>
 
         {/* Desktop Left Obsidian Rail */}
-        <aside className="hidden w-[228px] shrink-0 p-2 lg:block">{renderSidebarBody()}</aside>
+        <aside className="hidden w-[232px] shrink-0 px-2 pt-4 pb-2 lg:block">
+          {renderSidebarBody()}
+        </aside>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
@@ -224,7 +193,7 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
         )}
 
         {/* Inner Rounded Viewport */}
-        <main className="flex-1 overflow-x-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-4 text-[var(--cwk-ink)] sm:p-6">
+        <main className="min-w-0 flex-1 overflow-x-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-5 text-[var(--cwk-ink)] sm:p-6">
           {children}
         </main>
       </div>

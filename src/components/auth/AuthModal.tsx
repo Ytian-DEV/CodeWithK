@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/Button';
 import { LogoMark } from '@/components/ui/LogoMark';
+import { sfx } from '@/lib/sfx';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useUiStore } from '@/store/useUiStore';
-import { sfx } from '@/lib/sfx';
 
 const authSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
@@ -44,6 +43,8 @@ export const AuthModal: React.FC = () => {
 
   if (!authModalOpen) return null;
 
+  const isSignIn = authModalMode === 'signin';
+
   const switchMode = (mode: 'signin' | 'signup') => {
     sfx.click(sfxEnabled);
     clearError();
@@ -67,10 +68,9 @@ export const AuthModal: React.FC = () => {
     }
 
     setFieldErrors({});
-    const ok =
-      authModalMode === 'signin'
-        ? await signInWithEmail(parsed.data.email, parsed.data.password)
-        : await signUpWithEmail(parsed.data.email, parsed.data.password);
+    const ok = isSignIn
+      ? await signInWithEmail(parsed.data.email, parsed.data.password)
+      : await signUpWithEmail(parsed.data.email, parsed.data.password);
 
     if (ok) {
       sfx.success(sfxEnabled);
@@ -95,80 +95,33 @@ export const AuthModal: React.FC = () => {
       onClick={closeAuthModal}
     >
       <div
-        className="w-full max-w-md rounded-3xl border border-[#22202B] bg-[#111015] p-3"
+        className="w-full max-w-[440px] rounded-[20px] border border-[#22202B] bg-[#111015] p-3"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="rounded-2xl border border-[#E6E2EA] bg-[#FAF9FB] p-6 text-[#14101A]">
-          <div className="mb-5 flex items-center justify-between">
-            <LogoMark variant="light" showWordmark size="sm" />
+        <div className="flex flex-col gap-4 rounded-[14px] bg-[#FAF9FB] p-7 text-[#14101A]">
+          <div className="flex items-center gap-3">
+            <LogoMark variant="light" size="lg" />
+            <h2
+              id="auth-modal-title"
+              className="flex-1 font-display text-2xl font-bold leading-[30px] tracking-[-0.01em] text-[#14101A]"
+            >
+              {isSignIn ? 'Sign in to CodeWithK' : 'Join CodeWithK'}
+            </h2>
             <button
               type="button"
               onClick={closeAuthModal}
               aria-label="Close sign in dialog"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E2EA] bg-white text-[#5D5768] hover:text-[#14101A] cursor-pointer"
+              className="cursor-pointer rounded-lg p-1.5 text-[#8A8496] transition-colors hover:text-[#14101A]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mb-5">
-            <h2 id="auth-modal-title" className="font-display text-2xl font-bold tracking-tight">
-              {authModalMode === 'signin' ? 'Welcome back' : 'Create your free account'}
-            </h2>
-            <p className="mt-1 text-[13px] text-[#5D5768]">
-              Sync your SciPy progress, mistake bank, and verified certificates across devices.
-            </p>
-          </div>
+          <p className="text-sm leading-[22px] text-[#5D5768]">
+            Save your chapter mastery, Mistakes Vault, and verifiable SciPy certificates.
+          </p>
 
-          <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-[#E6E2EA] bg-[#F3F1F5] p-1">
-            <button
-              type="button"
-              onClick={() => switchMode('signup')}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                authModalMode === 'signup'
-                  ? 'bg-white text-[#14101A] border border-[#E6E2EA]'
-                  : 'text-[#5D5768] hover:text-[#14101A]'
-              }`}
-            >
-              Create Account
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode('signin')}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                authModalMode === 'signin'
-                  ? 'bg-white text-[#14101A] border border-[#E6E2EA]'
-                  : 'text-[#5D5768] hover:text-[#14101A]'
-              }`}
-            >
-              Sign In
-            </button>
-          </div>
-
-          {isDemoMode && (
-            <div className="mb-5 rounded-xl border border-[#F28CB4] bg-[#FDEBF3] p-3.5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold text-[#14101A]">Local Studio Sandbox Ready</p>
-                  <p className="text-[11px] text-[#5D5768]">
-                    Supabase keys are not configured—jump right in with persisted local demo data.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="dark"
-                  pill
-                  onClick={handleDemoEnter}
-                  className="shrink-0"
-                >
-                  Demo Hub →
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <div className="mb-4 grid grid-cols-2 gap-2.5">
+          <div className="flex flex-col gap-2.5">
             <button
               type="button"
               disabled={loading}
@@ -178,9 +131,9 @@ export const AuthModal: React.FC = () => {
                   if (isDemoMode) navigate('/hub');
                 });
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E6E2EA] bg-white px-3 py-2 text-xs font-semibold text-[#14101A] hover:border-[#CFC9D6] cursor-pointer"
+              className="w-full cursor-pointer rounded-[8px] border border-[#E6E2EA] bg-white px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-colors hover:border-[#CFC9D6] disabled:opacity-50"
             >
-              Google
+              Continue with Google
             </button>
             <button
               type="button"
@@ -191,23 +144,19 @@ export const AuthModal: React.FC = () => {
                   if (isDemoMode) navigate('/hub');
                 });
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E6E2EA] bg-white px-3 py-2 text-xs font-semibold text-[#14101A] hover:border-[#CFC9D6] cursor-pointer"
+              className="w-full cursor-pointer rounded-[8px] border border-[#E6E2EA] bg-white px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-colors hover:border-[#CFC9D6] disabled:opacity-50"
             >
-              GitHub
+              Continue with GitHub
             </button>
           </div>
 
-          <div className="relative my-4 flex items-center">
-            <div className="w-full border-t border-[#E6E2EA]" />
-            <span className="shrink-0 bg-[#FAF9FB] px-3 font-mono text-[10px] uppercase tracking-wider text-[#8A8496]">
-              or email
-            </span>
-            <div className="w-full border-t border-[#E6E2EA]" />
+          <div className="py-1 text-center text-xs font-medium text-[#8A8496]">
+            or continue with email
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
-            <div>
-              <label htmlFor="auth-email" className="mb-1 block text-xs font-semibold text-[#14101A]">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="auth-email" className="text-xs font-medium text-[#5D5768]">
                 Email
               </label>
               <input
@@ -216,49 +165,86 @@ export const AuthModal: React.FC = () => {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@university.edu"
-                className="w-full rounded-lg border border-[#E6E2EA] bg-white px-3 py-2 text-sm text-[#14101A] placeholder:text-[#8A8496] focus:border-[#C7467B] focus:outline-none"
+                placeholder="student@university.edu"
+                className="w-full rounded-[8px] border border-[#E6E2EA] bg-white px-3 py-2.5 text-sm leading-[22px] text-[#14101A] placeholder:text-[#8A8496] focus:border-[#C7467B] focus:outline-none"
               />
               {fieldErrors.email && (
-                <p className="mt-1 text-xs text-[#E11D48]">{fieldErrors.email}</p>
+                <p className="text-xs text-[#E11D48]">{fieldErrors.email}</p>
               )}
             </div>
 
-            <div>
-              <label htmlFor="auth-password" className="mb-1 block text-xs font-semibold text-[#14101A]">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="auth-password" className="text-xs font-medium text-[#5D5768]">
                 Password
               </label>
               <input
                 id="auth-password"
                 type="password"
-                autoComplete={authModalMode === 'signin' ? 'current-password' : 'new-password'}
+                autoComplete={isSignIn ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full rounded-lg border border-[#E6E2EA] bg-white px-3 py-2 text-sm text-[#14101A] placeholder:text-[#8A8496] focus:border-[#C7467B] focus:outline-none"
+                className="w-full rounded-[8px] border border-[#E6E2EA] bg-white px-3 py-2.5 text-sm leading-[22px] text-[#14101A] placeholder:text-[#8A8496] focus:border-[#C7467B] focus:outline-none"
               />
               {fieldErrors.password && (
-                <p className="mt-1 text-xs text-[#E11D48]">{fieldErrors.password}</p>
+                <p className="text-xs text-[#E11D48]">{fieldErrors.password}</p>
               )}
             </div>
 
             {error && (
-              <div className="rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-3 py-2 text-xs text-[#E11D48]">
+              <div className="rounded-[8px] border border-[#FECDD3] bg-[#FFF1F2] px-3 py-2 text-xs text-[#E11D48]">
                 {error}
               </div>
             )}
 
-            <Button
+            <button
               type="submit"
-              variant="primary"
-              size="lg"
-              pill
-              loading={loading}
-              className="w-full"
+              disabled={loading}
+              className="mt-1 w-full cursor-pointer rounded-full bg-[#14101A] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B] disabled:opacity-50"
             >
-              {authModalMode === 'signin' ? 'Sign In to Hub' : 'Create Free Account'}
-            </Button>
+              {loading
+                ? 'Authenticating...'
+                : isSignIn
+                  ? 'Sign In →'
+                  : 'Create Free Account →'}
+            </button>
           </form>
+
+          <div className="text-center text-xs text-[#5D5768]">
+            {isSignIn ? (
+              <>
+                New to CodeWithK?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signup')}
+                  className="cursor-pointer font-semibold text-[#14101A] underline decoration-[#CFC9D6] underline-offset-4 hover:decoration-[#14101A]"
+                >
+                  Create a free account
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="cursor-pointer font-semibold text-[#14101A] underline decoration-[#CFC9D6] underline-offset-4 hover:decoration-[#14101A]"
+                >
+                  Sign in
+                </button>
+              </>
+            )}
+          </div>
+
+          {isDemoMode && (
+            <button
+              type="button"
+              onClick={handleDemoEnter}
+              className="cursor-pointer text-center font-mono text-xs leading-[18px] text-[#8A8496] underline decoration-[#CFC9D6] underline-offset-4 transition-colors hover:text-[#14101A]"
+            >
+              Local demo fallback supported — enter Demo Hub →
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -88,7 +88,7 @@ export function createInitialDemoBundle(userId = 'demo-student', email = 'studen
     profile: {
       id: userId,
       email,
-      displayName: 'Student Explorer',
+      displayName: 'Christian Boyles',
       avatarUrl: null,
       role: 'student',
       totalXp: 1240,
@@ -96,7 +96,7 @@ export function createInitialDemoBundle(userId = 'demo-student', email = 'studen
       longestStreak: 12,
       lastActiveDate: now.slice(0, 10),
       preferredView: 'split',
-      preferredTheme: 'dark',
+      preferredTheme: 'light',
       sfxEnabled: true,
       onboardingCompleted: false,
     },

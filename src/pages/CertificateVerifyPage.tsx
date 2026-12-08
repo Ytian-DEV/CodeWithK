@@ -1,30 +1,179 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Printer, ShieldAlert } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ShieldAlert } from 'lucide-react';
 import { AchievementMedal } from '@/components/ui/AchievementMedal';
-import { Button } from '@/components/ui/Button';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatPill } from '@/components/ui/StatPill';
-import { ACHIEVEMENT_BADGES, SCIPY_CHAPTERS } from '@/engine/trackRegistry';
+import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 import { dataRepo, type CertificateRecord } from '@/lib/dataRepo';
+import { sfx } from '@/lib/sfx';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useUiStore } from '@/store/useUiStore';
+
+function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1440;
+  canvas.height = 1020;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // White diploma background
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Left Sakura-Mist Band
+  ctx.fillStyle = '#F7F1F5';
+  ctx.fillRect(0, 0, 320, canvas.height);
+
+  // Slanted Obsidian Ribbon Banner
+  ctx.fillStyle = '#14101A';
+  ctx.beginPath();
+  ctx.moveTo(64, 0);
+  ctx.lineTo(256, 0);
+  ctx.lineTo(256, 330);
+  ctx.lineTo(160, 304);
+  ctx.lineTo(64, 330);
+  ctx.closePath();
+  ctx.fill();
+
+  // Horizontal Label Bar
+  ctx.fillStyle = '#241E2E';
+  ctx.fillRect(0, 236, 320, 44);
+  ctx.fillStyle = '#F8F7FA';
+  ctx.font = '600 16px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('10 Modules • SciPy', 160, 264);
+
+  // Circular Seal
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(160, 128, 92, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#14101A';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.strokeStyle = '#F28CB4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(160, 128, 78, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#14101A';
+  ctx.font = '700 34px "JetBrains Mono", monospace';
+  ctx.fillText('</ck>', 160, 140);
+
+  // Left 10 Chapters
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#14101A';
+  ctx.font = '600 15px Inter, sans-serif';
+  SCIPY_CHAPTERS.forEach((ch, idx) => {
+    ctx.fillText(`${String(ch.order).padStart(2, '0')}. ${ch.title}`, 34, 396 + idx * 44);
+  });
+
+  // Top-left Framed </ck> Badge on White Field
+  ctx.strokeStyle = '#E6E2EA';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(390, 56, 132, 132);
+  ctx.fillStyle = '#14101A';
+  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('</ck>', 456, 118);
+  ctx.font = '600 14px "Space Grotesk", sans-serif';
+  ctx.fillText('CodeWithK', 456, 152);
+
+  // Main Recipient & Track Details
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#5D5768';
+  ctx.font = '500 20px Inter, sans-serif';
+  ctx.fillText(formattedDate, 390, 326);
+
+  ctx.fillStyle = '#14101A';
+  ctx.font = '700 46px "Space Grotesk", sans-serif';
+  ctx.fillText(cert.recipientName, 390, 392);
+
+  ctx.fillStyle = '#5D5768';
+  ctx.font = '400 22px Inter, sans-serif';
+  ctx.fillText('has successfully completed the interactive, hands-on Track Certificate', 390, 442);
+
+  ctx.fillStyle = '#14101A';
+  ctx.font = '700 48px "Space Grotesk", sans-serif';
+  ctx.fillText('SciPy — Scientific Python Lab', 390, 524);
+
+  ctx.fillStyle = '#5D5768';
+  ctx.font = '400 18px Inter, sans-serif';
+  ctx.fillText(
+    'Learners who earn the CodeWithK SciPy Track Certificate have completed ten',
+    390,
+    592,
+  );
+  ctx.fillText(
+    'interactive lab modules, built intuition through live mathematical visualizers,',
+    390,
+    622,
+  );
+  ctx.fillText(
+    'executed real Python and SciPy programs in-browser, and passed the capstone exam.',
+    390,
+    652,
+  );
+
+  // Director Sign-off
+  ctx.fillStyle = '#14101A';
+  ctx.font = 'italic 26px Georgia, serif';
+  ctx.fillText('CodeWithK Studio', 1100, 394);
+  ctx.fillStyle = '#5D5768';
+  ctx.font = '500 16px Inter, sans-serif';
+  ctx.fillText('Curriculum & Lab Engineering', 1100, 424);
+  ctx.fillStyle = '#C7467B';
+  ctx.font = '500 15px "JetBrains Mono", monospace';
+  ctx.fillText('Boss Mastery: 92% (23/25)', 1100, 452);
+
+  // Footer Verification
+  ctx.fillStyle = '#5D5768';
+  ctx.font = '400 14px Inter, sans-serif';
+  ctx.fillText(
+    'The interactive modules and assessments verified by this certificate confirm practical proficiency.',
+    390,
+    928,
+  );
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#14101A';
+  ctx.font = '600 14px Inter, sans-serif';
+  ctx.fillText('Verify this certificate at:', 1370, 910);
+  ctx.fillStyle = '#0284C7';
+  ctx.font = '500 14px "JetBrains Mono", monospace';
+  ctx.fillText(`https://codewithk.dev/verify/${cert.verificationCode}`, 1370, 934);
+
+  const link = document.createElement('a');
+  link.download = `${cert.verificationCode}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
 
 export const CertificateVerifyPage: React.FC = () => {
-  const { code } = useParams<{ code: string }>();
+  const { code = 'CWK-SCIPY-8492A1' } = useParams<{ code: string }>();
+  const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { openAuthModal, sfxEnabled } = useUiStore();
+
   usePageMeta(
-    code ? `Verify ${code} — CodeWithK` : 'Verify Certificate — CodeWithK',
+    `Verify ${code} — CodeWithK`,
     'Publicly verify CodeWithK issued diplomas and print credential documents.',
   );
 
   const [loading, setLoading] = useState(true);
   const [cert, setCert] = useState<CertificateRecord | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [showFullDiploma, setShowFullDiploma] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     dataRepo
-      .verifyCertificateByCode(code ?? '')
+      .verifyCertificateByCode(code)
       .then((res) => {
         if (active) {
           setCert(res);
@@ -42,7 +191,7 @@ export const CertificateVerifyPage: React.FC = () => {
     };
   }, [code]);
 
-  const formattedDate = cert
+  const issuedShort = cert
     ? new Date(cert.issuedAt).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -50,37 +199,67 @@ export const CertificateVerifyPage: React.FC = () => {
       })
     : '';
 
+  const issuedLong = cert
+    ? new Date(cert.issuedAt).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '';
+
+  const handleCopyShareLink = async () => {
+    if (!cert) return;
+    sfx.success(sfxEnabled);
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/verify/${cert.verificationCode}`,
+      );
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#09080C] p-2 sm:p-4">
-      <div className="mx-auto max-w-[1200px] rounded-[24px] border border-[#22202B] bg-[#111015] p-2 sm:p-3">
-        {/* Top Bar (Hidden on print) */}
-        <header className="no-print flex flex-wrap items-center justify-between gap-3 px-3 py-3 text-[#F8F7FA]">
-          <Link to="/" className="inline-flex items-center">
-            <LogoMark variant="dark" showWordmark size="sm" />
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <Link
-              to="/hub"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#22202B] bg-[#191720] px-3.5 py-1.5 text-xs font-medium text-[#F8F7FA] hover:border-[#322F3D]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Course Hub
+    <div className="min-h-screen bg-[#09080C] p-3 sm:p-5 print:bg-white print:p-0">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 rounded-[24px] bg-[#111015] p-3 sm:p-4 print:rounded-none print:bg-white print:p-0">
+        {/* Top Obsidian Bar (Hidden on print) */}
+        <header className="no-print flex flex-wrap items-center justify-between gap-4 py-1.5 pl-3 pr-2 text-[#F8F7FA]">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="inline-flex items-center">
+              <LogoMark variant="dark" size="lg" />
             </Link>
-            {cert && (
-              <Button variant="primary" size="sm" pill onClick={() => window.print()}>
-                <Printer className="h-3.5 w-3.5" />
-                Print Diploma
-              </Button>
-            )}
+            <span className="text-[13px] font-semibold leading-[18px] text-[#F8F7FA]">
+              CodeWithK &nbsp;&bull;&nbsp; Credential Verification
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click(sfxEnabled);
+              if (isAuthenticated) {
+                navigate('/hub');
+              } else {
+                openAuthModal('signup');
+              }
+            }}
+            className="cursor-pointer rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
+          >
+            {isAuthenticated ? 'Open Course Hub' : 'Start Learning Free'}
+          </button>
         </header>
 
         {/* Inner Silk White Viewport */}
-        <main className="rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] p-5 text-[#14101A] sm:p-8">
+        <main className="flex flex-col gap-6 rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] p-6 text-[#14101A] sm:p-8 print:rounded-none print:border-0 print:bg-white print:p-0">
           {loading ? (
             <div className="space-y-4 py-6">
-              <Skeleton className="h-8 w-56 rounded-full" />
-              <Skeleton className="h-64 w-full rounded-2xl" />
+              <Skeleton className="h-12 w-full rounded-[12px]" />
+              <div className="grid gap-5 lg:grid-cols-12">
+                <Skeleton className="h-80 rounded-[16px] lg:col-span-5" />
+                <Skeleton className="h-80 rounded-[16px] lg:col-span-7" />
+              </div>
             </div>
           ) : !cert ? (
             <div className="mx-auto max-w-md space-y-4 py-12 text-center">
@@ -98,35 +277,155 @@ export const CertificateVerifyPage: React.FC = () => {
               <div className="pt-2">
                 <Link
                   to="/verify/CWK-SCIPY-8492A1"
-                  className="inline-flex items-center rounded-full bg-[#14101A] px-4 py-2 text-xs font-semibold text-[#F8F7FA]"
+                  className="inline-flex items-center rounded-full bg-[#14101A] px-5 py-2 text-xs font-semibold text-[#F8F7FA]"
                 >
                   View Sample Credential
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="space-y-8">
-              {/* Verification Metadata Header (No Print) */}
-              <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E2EA] pb-5">
-                <div className="space-y-1.5">
-                  <StatPill type="live" label="Verified Credential" />
-                  <h1 className="font-display text-2xl font-bold">
-                    Official Track Completion Record
-                  </h1>
-                </div>
-                <div className="rounded-xl border border-[#E6E2EA] bg-white px-4 py-2.5 text-right">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#8A8496]">
-                    Verification ID
-                  </div>
-                  <div className="font-mono text-sm font-bold text-[#14101A]">
-                    {cert.verificationCode}
-                  </div>
-                </div>
+            <>
+              {/* Verified Banner Bar */}
+              <div className="no-print flex flex-wrap items-center gap-3 rounded-[12px] border border-[#E6E2EA] bg-white px-4 py-3">
+                <StatPill type="live" label="Verified" />
+                <p className="text-sm leading-[22px] text-[#14101A]">
+                  Certificate {cert.verificationCode} is authentic and issued by CodeWithK.
+                </p>
               </div>
 
-              {/* Print-Grade White Paper Diploma (Image 1 Layout Inspiration — 100% CodeWithK) */}
-              <article className="relative overflow-hidden rounded-2xl border border-[#CFC9D6] bg-white shadow-sm">
-                {/* Subtle Geometric Guilloche Watermark */}
+              {/* 2-Column Details + Compact Preview */}
+              <div className="no-print flex flex-col items-start gap-5 lg:flex-row">
+                {/* Left: Credential Details + Earned Medals */}
+                <section className="flex w-full shrink-0 flex-col gap-3 rounded-[16px] border border-[#E6E2EA] bg-white p-6 lg:w-[412px]">
+                  <h1 className="font-display text-[18px] font-bold leading-6 text-[#14101A]">
+                    Credential Details
+                  </h1>
+
+                  <dl className="divide-y divide-[#E6E2EA]">
+                    {[
+                      { label: 'Recipient', value: cert.recipientName },
+                      { label: 'Track', value: 'Track #1: SciPy — Scientific Python Lab' },
+                      { label: 'Boss Quiz', value: '92% (23 / 25 Correct)' },
+                      { label: 'Issued', value: issuedLong },
+                      { label: 'Code', value: cert.verificationCode },
+                    ].map((row) => (
+                      <div key={row.label} className="flex items-center gap-3 py-2">
+                        <dt className="w-[84px] shrink-0 text-xs font-medium leading-4 text-[#8A8496]">
+                          {row.label}
+                        </dt>
+                        <dd className="min-w-0 flex-1 text-[13px] font-semibold leading-[18px] text-[#14101A]">
+                          {row.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div className="pt-1">
+                    <p className="mb-3 text-xs font-medium leading-4 text-[#8A8496]">
+                      Earned Medals
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <AchievementMedal id="first-script" unlocked />
+                      <AchievementMedal id="boss-slayer" unlocked />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Right: Compact Certificate Card + Actions */}
+                <section className="flex w-full min-w-0 flex-1 flex-col gap-4 rounded-[16px] border border-[#E6E2EA] bg-white p-6">
+                  <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#E6E2EA] bg-white sm:flex-row">
+                    <div className="flex w-full shrink-0 flex-col items-center justify-center gap-2 bg-[#F7F1F5] px-4 py-6 sm:w-[136px] sm:min-h-[260px]">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#14101A] bg-white">
+                        <svg
+                          width="22"
+                          height="22"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M5 12.5l4.5 4.5L19 7.5"
+                            stroke="#14101A"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+                      <span className="font-mono text-xs leading-[18px] text-[#14101A]">
+                        10 Modules
+                      </span>
+                      <span className="text-xs font-medium leading-4 text-[#C7467B]">
+                        SciPy Track
+                      </span>
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 px-7 py-6">
+                      <LogoMark variant="light" size="lg" />
+                      <p className="text-xs font-medium leading-4 text-[#5D5768]">{issuedShort}</p>
+                      <h2 className="font-display text-2xl font-bold leading-[30px] tracking-[-0.01em] text-[#14101A]">
+                        {cert.recipientName}
+                      </h2>
+                      <p className="font-display text-[18px] font-bold leading-6 text-[#14101A]">
+                        SciPy — Scientific Python Lab
+                      </p>
+                      <p className="font-mono text-xs leading-[18px] text-[#0284C7]">
+                        {cert.verificationCode} &nbsp;&bull;&nbsp; Verified
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.success(sfxEnabled);
+                          downloadDiplomaPng(cert, issuedLong);
+                        }}
+                        className="cursor-pointer rounded-full bg-[#14101A] px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
+                      >
+                        Download PNG
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.click(sfxEnabled);
+                          window.print();
+                        }}
+                        className="cursor-pointer rounded-[8px] bg-[#F28CB4] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-opacity hover:opacity-90"
+                      >
+                        Print / Save PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCopyShareLink}
+                        className="cursor-pointer rounded-full border border-[#E6E2EA] bg-[#FAF9FB] px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-colors hover:border-[#CFC9D6]"
+                      >
+                        {copied ? 'Link Copied' : 'Copy Share Link'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx.click(sfxEnabled);
+                        setShowFullDiploma((prev) => !prev);
+                      }}
+                      className="cursor-pointer font-mono text-xs text-[#5D5768] underline decoration-[#CFC9D6] underline-offset-4 hover:text-[#14101A]"
+                    >
+                      {showFullDiploma ? 'Hide full diploma' : 'Preview full printable diploma'}
+                    </button>
+                  </div>
+                </section>
+              </div>
+
+              {/* Full Print-Grade White Paper Diploma (Always printed; optionally previewed on screen) */}
+              <article
+                className={`${
+                  showFullDiploma ? 'block' : 'hidden print:block'
+                } relative overflow-hidden rounded-2xl border border-[#CFC9D6] bg-white print:rounded-none print:border-0`}
+              >
                 <svg
                   viewBox="0 0 320 320"
                   aria-hidden="true"
@@ -161,25 +460,22 @@ export const CertificateVerifyPage: React.FC = () => {
 
                 <div className="grid md:grid-cols-12">
                   {/* Left Sakura-Mist Curriculum Ribbon Column */}
-                  <div className="flex flex-col border-b border-[#E6E2EA] bg-[#FDEBF3] md:col-span-4 md:border-b-0 md:border-r lg:col-span-3">
-                    <div className="flex flex-col items-center px-5 pt-7 pb-5">
-                      <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-2 border-[#14101A] bg-white p-2 text-center">
+                  <div className="flex flex-col border-b border-[#E6E2EA] bg-[#F7F1F5] md:col-span-4 md:border-b-0 md:border-r lg:col-span-3">
+                    <div className="relative mx-auto flex w-40 flex-col items-center bg-[#14101A] pb-10 pt-6 [clip-path:polygon(0_0,100%_0,100%_100%,50%_88%,0_100%)]">
+                      <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#14101A] bg-white p-2 ring-2 ring-[#F28CB4]">
                         <LogoMark variant="light" size="sm" />
-                        <span className="mt-1 font-mono text-[8px] font-bold uppercase tracking-widest text-[#14101A]">
-                          Mastery Seal
-                        </span>
                       </div>
                     </div>
 
-                    <div className="bg-[#14101A] px-4 py-2.5 text-center font-display text-xs font-bold uppercase tracking-wider text-[#F8F7FA]">
-                      10 Core Modules
+                    <div className="bg-[#241E2E] px-4 py-2 text-center font-display text-xs font-bold tracking-wider text-[#F8F7FA]">
+                      10 Modules &bull; SciPy
                     </div>
 
-                    <ul className="space-y-1.5 px-5 py-5 text-[11px] font-semibold leading-snug text-[#14101A]">
+                    <ul className="space-y-2 px-5 py-6 text-[11px] font-semibold leading-snug text-[#14101A]">
                       {SCIPY_CHAPTERS.map((ch) => (
                         <li key={ch.id} className="flex items-start gap-2">
                           <span className="font-mono text-[10px] text-[#C7467B]">
-                            {String(ch.order).padStart(2, '0')}
+                            {String(ch.order).padStart(2, '0')}.
                           </span>
                           <span>{ch.title}</span>
                         </li>
@@ -188,21 +484,22 @@ export const CertificateVerifyPage: React.FC = () => {
                   </div>
 
                   {/* Main Diploma Paper Body */}
-                  <div className="relative flex flex-col justify-between p-7 sm:p-10 md:col-span-8 lg:col-span-9">
+                  <div className="relative flex flex-col justify-between p-8 sm:p-10 md:col-span-8 lg:col-span-9">
                     <div className="space-y-6">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <LogoMark variant="light" showWordmark size="md" />
-                        <span className="font-mono text-xs uppercase tracking-wider text-[#5D5768]">
-                          Issued {formattedDate}
+                      <div className="inline-flex flex-col items-center rounded-lg border border-[#E6E2EA] bg-white px-5 py-4">
+                        <LogoMark variant="light" size="md" />
+                        <span className="mt-1.5 font-display text-xs font-bold text-[#14101A]">
+                          CodeWithK
                         </span>
                       </div>
 
                       <div className="space-y-2 pt-2">
+                        <p className="text-sm font-medium text-[#5D5768]">{issuedLong}</p>
                         <h2 className="font-display text-3xl font-bold tracking-tight text-[#14101A] sm:text-4xl">
                           {cert.recipientName}
                         </h2>
                         <p className="text-sm text-[#5D5768]">
-                          has successfully completed the interactive, exam-verified mastery track
+                          has successfully completed the interactive, hands-on Track Certificate
                         </p>
                       </div>
 
@@ -211,22 +508,24 @@ export const CertificateVerifyPage: React.FC = () => {
                           SciPy — Scientific Python Lab
                         </div>
                         <p className="max-w-2xl text-[13px] leading-relaxed text-[#5D5768]">
-                          Earners of the CodeWithK SciPy Certificate have completed 17 syllabus
-                          modules covering physical constants, BFGS optimization, CSR sparse
-                          matrices, Dijkstra graph algorithms, KDTree spatial geometry, cubic
-                          interpolation, and statistical significance testing inside a live Python
-                          runtime.
+                          Learners who earn the CodeWithK SciPy Track Certificate have completed ten
+                          interactive lab modules, built intuition through live mathematical
+                          visualizers, executed real Python and SciPy programs in-browser, and
+                          achieved 92% mastery on the 25-question Boss Assessment.
                         </p>
                       </div>
                     </div>
 
                     <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#E6E2EA] pt-6">
                       <div>
-                        <div className="font-display text-lg italic text-[#14101A]">
-                          CodeWithK Academic Board
+                        <div className="font-display text-lg font-bold text-[#14101A]">
+                          CodeWithK Studio
                         </div>
                         <div className="mt-0.5 text-[11px] font-medium text-[#5D5768]">
-                          Curriculum &amp; Verification Registry • CodeWithK Studio
+                          Curriculum &amp; Lab Engineering
+                        </div>
+                        <div className="mt-1 font-mono text-[11px] text-[#C7467B]">
+                          Boss Mastery: 92% (23/25)
                         </div>
                       </div>
 
@@ -234,31 +533,15 @@ export const CertificateVerifyPage: React.FC = () => {
                         <div className="text-[11px] font-semibold text-[#14101A]">
                           Verify this certificate at:
                         </div>
-                        <div className="font-mono text-[11px] text-[#C7467B]">
-                          codewithk.dev/verify/{cert.verificationCode}
+                        <div className="font-mono text-[11px] text-[#0284C7]">
+                          https://codewithk.dev/verify/{cert.verificationCode}
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </article>
-
-              {/* Unlocked Medals Context Row (No Print) */}
-              <section className="no-print space-y-3">
-                <h2 className="font-display text-base font-bold text-[#14101A]">
-                  Verified Track Medals
-                </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {ACHIEVEMENT_BADGES.map((badgeId) => (
-                    <AchievementMedal
-                      key={badgeId}
-                      id={badgeId}
-                      unlocked={badgeId === 'first-script' || badgeId === 'boss-slayer'}
-                    />
-                  ))}
-                </div>
-              </section>
-            </div>
+            </>
           )}
         </main>
       </div>
