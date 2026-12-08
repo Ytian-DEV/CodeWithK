@@ -12,18 +12,18 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--cwk-pink)] text-[var(--cwk-on-pink)] border border-[var(--cwk-pink)] hover:brightness-95',
-  dark: 'bg-[#14101A] text-[#F8F7FA] border border-[#22202B] hover:bg-[#1E1927]',
+    'bg-[var(--cwk-accent)] text-[var(--cwk-on-accent)] border border-[var(--cwk-accent)] hover:brightness-95 shadow-sm',
+  dark: 'bg-[var(--cwk-ink)] text-[var(--cwk-bg)] border border-[var(--cwk-ink)] hover:opacity-90',
   accent:
-    'bg-[var(--cwk-lab-sky)] text-[#09080C] border border-[var(--cwk-lab-sky)] hover:brightness-95',
+    'bg-[var(--cwk-accent-soft)] text-[var(--cwk-accent-ink)] border border-[var(--cwk-accent)]/30 hover:bg-[var(--cwk-accent)] hover:text-[var(--cwk-on-accent)]',
   secondary:
-    'bg-[var(--cwk-elevated)] text-[var(--cwk-ink)] border border-[var(--cwk-border)] hover:border-[var(--cwk-border-strong)]',
+    'bg-[var(--cwk-surface)] text-[var(--cwk-ink)] border border-[var(--cwk-border)] hover:border-[var(--cwk-border-strong)] hover:bg-[var(--cwk-elevated)]',
   ghost:
     'bg-transparent text-[var(--cwk-muted)] border border-[var(--cwk-border)] hover:text-[var(--cwk-ink)] hover:border-[var(--cwk-border-strong)]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
+  sm: 'px-3.5 py-1.5 text-xs',
   md: 'px-4 py-2 text-[13px]',
   lg: 'px-6 py-3 text-sm',
 };
@@ -38,12 +38,12 @@ export const Button: React.FC<ButtonProps> = ({
   children,
   ...props
 }) => {
-  const radius = pill ? 'rounded-full' : 'rounded-lg';
+  const radius = pill ? 'rounded-full' : 'rounded-xl';
 
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-semibold transition-all duration-100 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${radius} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${radius} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {loading && (

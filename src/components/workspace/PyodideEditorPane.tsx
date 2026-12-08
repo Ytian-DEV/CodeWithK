@@ -40,8 +40,8 @@ const STATUS_META: Record<PyodideStatus, { label: string; dotClass: string; text
   },
   running: {
     label: 'Executing Python…',
-    dotClass: 'bg-[#F6A9C6] animate-pulse',
-    textClass: 'text-[#F6A9C6]',
+    dotClass: 'bg-[#F48452] animate-pulse',
+    textClass: 'text-[#F48452]',
   },
   error: {
     label: 'Runtime Error',
@@ -142,7 +142,7 @@ export const PyodideEditorPane: React.FC<PyodideEditorPaneProps> = ({
             type="button"
             disabled={running}
             onClick={() => void handleRun()}
-            className="cursor-pointer rounded-[8px] bg-[#F6A9C6] px-3.5 py-1.5 text-xs font-semibold text-[#14101A] transition-all hover:brightness-95 disabled:opacity-50"
+            className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--cwk-on-accent)] transition-all hover:brightness-95 disabled:opacity-50"
           >
             {running ? 'Running…' : verifyCode ? 'Run & Check' : 'Run Ctrl+Enter'}
           </button>
@@ -155,7 +155,7 @@ export const PyodideEditorPane: React.FC<PyodideEditorPaneProps> = ({
         onKeyDown={handleKeyDown}
         spellCheck={false}
         aria-label="Python editor"
-        className={`w-full resize-y rounded-[10px] border border-[#22202B] bg-[#0B0A0F] p-3.5 font-mono text-xs leading-5 text-[#F8F7FA] focus:border-[#F6A9C6] focus:outline-none ${heightClass}`}
+        className={`w-full resize-y rounded-[12px] border border-[#22202B] bg-[#0B0A0F] p-3.5 font-mono text-xs leading-5 text-[#F8F7FA] focus:border-[#F48452] focus:outline-none ${heightClass}`}
       />
 
       <div

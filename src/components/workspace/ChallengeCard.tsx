@@ -202,7 +202,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
             type="button"
             disabled={selectedIdx === null}
             onClick={() => void handleSubmitMcq()}
-            className="cursor-pointer rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold text-[#14101A] transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
+            className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
           >
             Check Answer
           </button>

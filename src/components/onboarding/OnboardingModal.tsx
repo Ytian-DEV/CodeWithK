@@ -78,7 +78,7 @@ export const OnboardingModal: React.FC = () => {
       aria-modal="true"
       aria-labelledby="onboarding-title"
     >
-      <div className="w-full max-w-lg rounded-3xl border border-[#22202B] bg-[#111015] p-3">
+      <div className="cwk-ambient-canvas w-full max-w-lg rounded-[28px] border border-[var(--cwk-border)] p-3 shadow-2xl">
         <div className="rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 text-[var(--cwk-ink)]">
           <div className="mb-6 flex items-center justify-between">
             <LogoMark variant={theme === 'dark' ? 'dark' : 'light'} showWordmark size="sm" />

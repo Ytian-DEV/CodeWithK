@@ -66,7 +66,7 @@ export const StudyPlanCertView: React.FC = () => {
       </div>
 
       {/* Real Certificate Status Card */}
-      <section className="rounded-[16px] border border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA]">
+      <section className="cwk-art-peach rounded-[22px] border border-[var(--cwk-border)] p-6 text-[var(--cwk-ink)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
             <StatPill
@@ -76,11 +76,11 @@ export const StudyPlanCertView: React.FC = () => {
             <h2 className="font-display text-xl font-bold">
               {cert ? `Diploma Ready • ${cert.verificationCode}` : 'Earn Your SciPy Diploma'}
             </h2>
-            <p className="text-xs text-[#9B96A8]">
-              Chapters completed: <strong className="text-[#F8F7FA]">{completedChapters} / 10</strong>
+            <p className="text-xs text-[var(--cwk-ink)]/80">
+              Chapters completed: <strong className="text-[var(--cwk-ink)]">{completedChapters} / 10</strong>
               {'  •  '}
               Best Boss Quiz:{' '}
-              <strong className="text-[#F8F7FA]">
+              <strong className="text-[var(--cwk-ink)]">
                 {quizBestPct !== null ? `${quizBestPct}%` : 'Not attempted yet'}
               </strong>
             </p>
@@ -89,14 +89,14 @@ export const StudyPlanCertView: React.FC = () => {
           {cert ? (
             <Link
               to={`/verify/${cert.verificationCode}`}
-              className="rounded-full bg-[#F6A9C6] px-5 py-2.5 text-xs font-semibold text-[#14101A] hover:brightness-95"
+              className="rounded-full bg-[var(--cwk-accent)] px-5 py-2.5 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
             >
               Verify &amp; Print Diploma →
             </Link>
           ) : (
             <Link
               to="/tracks/scipy/quiz"
-              className="rounded-full bg-[#F6A9C6] px-5 py-2.5 text-xs font-semibold text-[#14101A] hover:brightness-95"
+              className="rounded-full bg-[var(--cwk-accent)] px-5 py-2.5 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
             >
               Take 25Q Boss Quiz (Need 80%) →
             </Link>
@@ -115,9 +115,9 @@ export const StudyPlanCertView: React.FC = () => {
                 key={pace.id}
                 type="button"
                 onClick={() => void handlePaceSelect(pace.id)}
-                className={`cursor-pointer rounded-[14px] border p-4 text-left transition-colors ${
+                className={`cursor-pointer rounded-[18px] border p-4 text-left transition-colors ${
                   active
-                    ? 'border-[#F6A9C6] bg-[var(--cwk-pink-soft)]'
+                    ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent-soft)]'
                     : 'border-[var(--cwk-border)] bg-[var(--cwk-surface)] hover:border-[var(--cwk-border-strong)]'
                 }`}
               >
@@ -152,7 +152,7 @@ export const StudyPlanCertView: React.FC = () => {
                     type="checkbox"
                     checked={checked}
                     onChange={() => void handleToggleDay(item.day)}
-                    className="h-4 w-4 accent-[#F28CB4]"
+                    className="h-4 w-4 accent-[var(--cwk-accent)]"
                   />
                   <span
                     className={`text-sm font-medium ${

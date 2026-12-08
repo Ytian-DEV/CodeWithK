@@ -48,7 +48,7 @@ export const TRACK_REGISTRY: TrackCatalogEntry[] = [
     runnerType: 'pyodide',
     moduleCount: 17,
     status: 'live',
-    accentColor: '#F6A9C6',
+    accentColor: '#E86A33',
     chapters: SCIPY_CHAPTERS,
   },
   {

@@ -123,9 +123,9 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
             aria-label={`Card ${idx + 1} of ${challenges.length}`}
             className={`h-1.5 w-10 cursor-pointer rounded-full transition-colors ${
               idx === cardIdx
-                ? 'bg-[#F6A9C6]'
+                ? 'bg-[var(--cwk-accent)]'
                 : idx < cardIdx
-                  ? 'bg-[#8A8496]'
+                  ? 'bg-[var(--cwk-subtle)]'
                   : 'bg-[var(--cwk-border-strong)]'
             }`}
           />
@@ -163,16 +163,16 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
                     setSelectedIdx(idx);
                     setResultMsg(null);
                   }}
-                  className={`flex cursor-pointer items-center gap-3 rounded-[10px] border px-4 py-3 text-left text-[13px] transition-colors ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left text-[13px] transition-colors ${
                     selected
-                      ? 'border-[#F6A9C6] bg-[var(--cwk-pink-soft)] font-semibold text-[var(--cwk-ink)]'
+                      ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent-soft)] font-semibold text-[var(--cwk-ink)]'
                       : 'border-[var(--cwk-border)] bg-[var(--cwk-elevated)] text-[var(--cwk-ink)] hover:border-[var(--cwk-border-strong)]'
                   }`}
                 >
                   <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] font-mono text-xs font-bold ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                       selected
-                        ? 'bg-[#F6A9C6] text-[#14101A]'
+                        ? 'bg-[var(--cwk-accent)] text-[var(--cwk-on-accent)]'
                         : 'border border-[var(--cwk-border-strong)] bg-[var(--cwk-bg)] text-[var(--cwk-muted)]'
                     }`}
                   >
@@ -242,7 +242,7 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
               type="button"
               disabled={selectedIdx === null}
               onClick={() => void handleSubmit()}
-              className="cursor-pointer rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold text-[#14101A] transition-all hover:brightness-95 disabled:opacity-45"
+              className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95 disabled:opacity-45"
             >
               Submit Answer →
             </button>
@@ -251,7 +251,7 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
               <button
                 type="button"
                 onClick={onSwitchToSplit}
-                className="cursor-pointer rounded-[8px] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold text-[#14101A] transition-all hover:brightness-95"
+                className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
               >
                 Open in Split Studio →
               </button>

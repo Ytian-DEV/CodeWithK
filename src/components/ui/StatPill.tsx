@@ -9,43 +9,51 @@ interface StatPillProps {
 }
 
 const STYLE_MAP: Record<StatPillType, string> = {
-  xp: 'bg-[#261D0F] border-[#614716] text-[#FEF3C7]',
-  streak: 'bg-[#2B1712] border-[#6E3021] text-[#FFEDD5]',
-  badge: 'bg-[#2A1722] border-[#6E324F] text-[#FCE7F3]',
-  live: 'bg-[#0E261E] border-[#1F5C46] text-[#D1FAE5]',
-  planned: 'bg-[#1D1B26] border-[#3A3648] text-[#D4CFE0]',
+  xp: 'bg-[var(--cwk-pill-xp-bg)] border-[var(--cwk-pill-xp-border)] text-[var(--cwk-pill-xp-ink)]',
+  streak:
+    'bg-[var(--cwk-pill-streak-bg)] border-[var(--cwk-pill-streak-border)] text-[var(--cwk-pill-streak-ink)]',
+  badge:
+    'bg-[var(--cwk-pill-badge-bg)] border-[var(--cwk-pill-badge-border)] text-[var(--cwk-pill-badge-ink)]',
+  live: 'bg-[var(--cwk-pill-live-bg)] border-[var(--cwk-pill-live-border)] text-[var(--cwk-pill-live-ink)]',
+  planned:
+    'bg-[var(--cwk-pill-planned-bg)] border-[var(--cwk-pill-planned-border)] text-[var(--cwk-pill-planned-ink)]',
 };
 
 const ICON_MAP: Record<StatPillType, React.ReactNode> = {
   xp: (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#FBBF24" />
+      <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#F59E0B" />
     </svg>
   ),
   streak: (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M12 2.5c2 3.5 5.5 6 5.5 10.5a5.5 5.5 0 11-11 0c0-2.5 1.2-4.8 2.8-6.4 0 2.2 1.4 3.2 2.7 3.2-.8-2.3 0-5.3 0-7.3z"
-        fill="#FB923C"
+        fill="#E86A33"
       />
     </svg>
   ),
   badge: (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="9" r="5.5" stroke="#F6A9C6" strokeWidth="2.2" />
-      <path d="M9 14l-1.5 7 4.5-2.2L16.5 21 15 14" stroke="#F6A9C6" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="9" r="5.5" stroke="#EC4899" strokeWidth="2.2" />
+      <path
+        d="M9 14l-1.5 7 4.5-2.2L16.5 21 15 14"
+        stroke="#EC4899"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   live: (
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <circle cx="6" cy="6" r="5.5" fill="#34D399" fillOpacity="0.25" />
-      <circle cx="6" cy="6" r="3" fill="#34D399" />
+      <circle cx="6" cy="6" r="5.5" fill="#10B981" fillOpacity="0.25" />
+      <circle cx="6" cy="6" r="3" fill="#10B981" />
     </svg>
   ),
   planned: (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="#9B96A8" strokeWidth="2.2" />
-      <path d="M12 7v5l3.5 2" stroke="#9B96A8" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.2" opacity="0.7" />
+      <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
     </svg>
   ),
 };

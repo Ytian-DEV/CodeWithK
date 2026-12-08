@@ -5,10 +5,12 @@ import { AchievementMedal } from '@/components/ui/AchievementMedal';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatPill } from '@/components/ui/StatPill';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 import { dataRepo, type CertificateRecord } from '@/lib/dataRepo';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useUiStore } from '@/store/useUiStore';
 
 function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   const canvas = document.createElement('canvas');
@@ -147,6 +149,8 @@ export const CertificateVerifyPage: React.FC = () => {
   const { code } = useParams<{ code?: string }>();
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const theme = useUiStore((s) => s.theme);
+  const logoVariant = theme === 'dark' ? 'dark' : 'light';
 
   usePageMeta(
     code ? `Verify ${code} — CodeWithK` : 'Verify Certificate — CodeWithK',
@@ -225,30 +229,37 @@ export const CertificateVerifyPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#111015] print:bg-white">
-      {/* Top Obsidian Bar (Hidden on print) */}
-      <header className="no-print w-full px-5 py-3.5 text-[#F8F7FA] sm:px-8">
+    <div className="cwk-ambient-canvas flex min-h-screen w-full flex-col text-[var(--cwk-ink)] print:bg-white">
+      {/* Top Bar (Hidden on print) */}
+      <header className="no-print w-full px-5 py-4 sm:px-8">
         <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link to="/" className="inline-flex items-center">
-              <LogoMark variant="dark" size="lg" />
+              <LogoMark variant={logoVariant} size="md" />
             </Link>
-            <span className="text-[13px] font-semibold leading-[18px] text-[#F8F7FA]">
+            <span className="text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
               CodeWithK &nbsp;&bull;&nbsp; Credential Verification
             </span>
           </div>
 
-          <Link
-            to={isAuthenticated ? '/hub' : '/signup'}
-            className="rounded-[8px] border border-[#F6A9C6] bg-[#F6A9C6] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#09080C] transition-opacity hover:opacity-90"
-          >
-            {isAuthenticated ? 'Open Course Hub' : 'Start Learning Free'}
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle className="h-9 w-9 rounded-full bg-[var(--cwk-surface)] shadow-2xs" />
+            <Link
+              to={isAuthenticated ? '/hub' : '/signup'}
+              className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
+            >
+              {isAuthenticated ? 'Open Dashboard' : 'Start Learning Free'}
+            </Link>
+          </div>
         </div>
       </header>
 
-      {/* Full-Viewport Silk White Stage */}
-      <main id="main-content" className="mx-2 mb-2 flex flex-1 flex-col rounded-[20px] border border-[#E6E2EA] bg-[#FAF9FB] text-[#14101A] sm:mx-3 sm:mb-3 print:m-0 print:rounded-none print:border-0 print:bg-white">
+      {/* Full-Viewport Rounded Off-White Stage */}
+      <main
+        id="main-content"
+        style={{ boxShadow: 'var(--cwk-card-shadow)' }}
+        className="mx-2.5 mb-3 flex flex-1 flex-col rounded-[28px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] text-[var(--cwk-ink)] backdrop-blur-md sm:mx-4 sm:mb-4 print:m-0 print:rounded-none print:border-0 print:bg-white print:text-[#14101A]"
+      >
         <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:p-0">
           {loading ? (
             <div className="space-y-4 py-6">
@@ -437,7 +448,7 @@ export const CertificateVerifyPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="cursor-pointer rounded-[8px] bg-[#F28CB4] px-4 py-2 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-opacity hover:opacity-90"
+                        className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
                       >
                         Print / Save PDF
                       </button>

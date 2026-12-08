@@ -32,8 +32,8 @@ const NotFoundPage = lazy(() =>
 );
 
 const PageLoader: React.FC = () => (
-  <div className="flex min-h-screen w-full flex-col bg-[#111015] p-3 sm:p-4">
-    <div className="flex-1 space-y-4 rounded-[20px] border border-[#22202B] bg-[#191720] p-6">
+  <div className="cwk-ambient-canvas flex min-h-screen w-full flex-col p-3 sm:p-4">
+    <div className="flex-1 space-y-4 rounded-[28px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-6">
       <Skeleton className="h-10 w-48 rounded-xl" />
       <Skeleton className="h-72 w-full rounded-2xl" />
     </div>
@@ -66,7 +66,7 @@ export function App() {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#F6A9C6] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#14101A]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--cwk-accent)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--cwk-on-accent)]"
       >
         Skip to main content
       </a>

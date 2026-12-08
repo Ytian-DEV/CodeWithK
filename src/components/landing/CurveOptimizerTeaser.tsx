@@ -105,7 +105,7 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
   const sliderPct = ((x0 - -5.5) / 11) * 100;
 
   return (
-    <div className="flex flex-col gap-4 rounded-[16px] border border-[#22202B] bg-[#111015] p-6 text-[#F8F7FA]">
+    <div className="flex flex-col gap-4 rounded-[24px] border border-[#2B2838] bg-[#141219] p-6 text-[#F8F7FA] shadow-xl">
       {/* Block 1: Header */}
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-semibold leading-[18px] text-[#F8F7FA]">
@@ -147,14 +147,14 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
           <path
             d={trailPath}
             fill="none"
-            stroke="#F6A9C6"
+            stroke="#F48452"
             strokeDasharray="3 3"
             strokeWidth="2"
             strokeLinecap="round"
           />
 
           <circle cx={toSvgX(startPt.x)} cy={toSvgY(startPt.y)} r="3.5" fill="#8A8496" />
-          <circle cx={toSvgX(finalPt.x)} cy={toSvgY(finalPt.y)} r="5" fill="#F6A9C6" />
+          <circle cx={toSvgX(finalPt.x)} cy={toSvgY(finalPt.y)} r="5" fill="#F48452" />
         </svg>
       </div>
 
@@ -169,7 +169,7 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
         <div className="relative flex flex-1 items-center">
           <div className="h-1 w-full overflow-hidden rounded-full bg-[#09080C]">
             <div
-              className="h-full rounded-full bg-[#F6A9C6]"
+              className="h-full rounded-full bg-[#F48452]"
               style={{ width: `${Math.max(0, Math.min(100, sliderPct))}%` }}
             />
           </div>
@@ -185,7 +185,7 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
         </div>
-        <span className="font-mono text-xs leading-[18px] text-[#F6A9C6] whitespace-nowrap">
+        <span className="font-mono text-xs leading-[18px] text-[#F48452] whitespace-nowrap">
           steps: {trail.length - 1} &nbsp;|&nbsp; x*: {finalPt.x.toFixed(3)}
         </span>
       </div>
