@@ -55,6 +55,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const sfxEnabled = useUiStore((s) => s.sfxEnabled);
+  const theme = useUiStore((s) => s.theme);
+  const logoVariant = theme === 'dark' ? 'dark' : 'light';
 
   const {
     isAuthenticated,
@@ -131,22 +133,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         className="grid w-full max-w-[1440px] flex-1 overflow-hidden rounded-[32px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] backdrop-blur-xl lg:grid-cols-12"
       >
         {/* Left Wayglim Pastel Editorial Showcase */}
-        <aside className="relative isolate flex flex-col justify-between overflow-hidden border-b border-[var(--cwk-border)] p-6 text-[#FAF8F5] sm:p-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-11">
-          <WayglimBackground />
+        <aside className="relative isolate flex flex-col justify-between overflow-hidden border-b border-[var(--cwk-border)] p-6 text-[var(--cwk-ink)] sm:p-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-11">
+          <WayglimBackground variant={theme} />
           <div className="relative z-10 flex items-center justify-between gap-4">
             <Link to="/" className="inline-flex items-center">
-              <LogoMark variant="dark" showWordmark size="md" />
+              <LogoMark variant={logoVariant} showWordmark size="md" />
             </Link>
             <Link
               to="/"
-              className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-[#FAF8F5] backdrop-blur-md transition-colors hover:bg-white/18"
+              className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/85 px-4 py-1.5 text-xs font-medium text-[var(--cwk-muted)] shadow-2xs backdrop-blur-md transition-colors hover:text-[var(--cwk-ink)]"
             >
               ← Home
             </Link>
           </div>
 
           <div className="relative z-10 my-8 flex flex-col gap-6 lg:my-auto">
-            <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-[#FAF8F5] sm:text-[38px]">
+            <h1
+              className={`font-display text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-[var(--cwk-ink)] sm:text-[38px] ${
+                theme === 'dark' ? 'drop-shadow-[0_2px_14px_rgba(13,7,9,0.8)]' : ''
+              }`}
+            >
               Build real mental models—not prompt habits.
             </h1>
 

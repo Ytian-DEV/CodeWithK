@@ -6,6 +6,7 @@ export interface WayglimBackgroundProps {
   layout?: 'fill' | 'block';
   paused?: boolean;
   label?: string;
+  variant?: 'light' | 'dark';
 }
 
 declare const WayglimBackground: FC<WayglimBackgroundProps>;

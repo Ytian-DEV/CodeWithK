@@ -245,22 +245,28 @@ const WAYGLIM_SETTINGS = {
 };
 
 const WAYGLIM_BACKGROUND = "rgb(13, 7, 9)";
+const WAYGLIM_LIGHT_BG_RGB = [0.9804, 0.9725, 0.9608]; // #FAF8F5
+const WAYGLIM_LIGHT_BACKGROUND = "rgb(250, 248, 245)";
 const WAYGLIM_ASPECT = 1.777778;
 
-export default function WayglimBackground({ className, style, layout = "fill", paused = false, label }) {
+export default function WayglimBackground({ className, style, layout = "fill", paused = false, label, variant = "dark" }) {
   const containerRef = useRef(null);
   const playerRef = useRef(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
-    const player = mountWayglim(container, WAYGLIM_SETTINGS);
+    const settings =
+      variant === "light"
+        ? { ...WAYGLIM_SETTINGS, background: WAYGLIM_LIGHT_BG_RGB }
+        : WAYGLIM_SETTINGS;
+    const player = mountWayglim(container, settings);
     playerRef.current = player;
     return () => {
       player.destroy();
       playerRef.current = null;
     };
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
     playerRef.current?.setPaused(paused);
@@ -278,7 +284,13 @@ export default function WayglimBackground({ className, style, layout = "fill", p
       aria-label={label}
       aria-hidden={label ? undefined : true}
       data-wayglim=""
-      style={{ ...box, overflow: "hidden", pointerEvents: "none", backgroundColor: WAYGLIM_BACKGROUND, ...style }}
+      style={{
+        ...box,
+        overflow: "hidden",
+        pointerEvents: "none",
+        backgroundColor: variant === "light" ? WAYGLIM_LIGHT_BACKGROUND : WAYGLIM_BACKGROUND,
+        ...style,
+      }}
     />
   );
 }
