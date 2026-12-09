@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CertificateHeroPreview } from '@/components/landing/CertificateHeroPreview';
 import { LogoMark } from '@/components/ui/LogoMark';
-import { StatPill } from '@/components/ui/StatPill';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -107,13 +106,6 @@ export const LandingPage: React.FC = () => {
           {/* Hero Section */}
           <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col items-start gap-6 lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <StatPill type="live" label="Track #1: SciPy Live" />
-                <span className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/80 px-3 py-1 font-mono text-[11px] text-[var(--cwk-muted)]">
-                  Free &amp; open &bull; 17 sections
-                </span>
-              </div>
-
               <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.028em] text-[var(--cwk-ink)] sm:text-[54px]">
                 Learn to think in code—not just prompt it.
               </h1>
@@ -137,11 +129,6 @@ export const LandingPage: React.FC = () => {
                   Verify a Certificate
                 </Link>
               </div>
-
-              <p className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
-                No local install &nbsp;&middot;&nbsp; Browser Pyodide &nbsp;&middot;&nbsp;
-                Verifiable certificates
-              </p>
             </div>
 
             <div id="certificate-preview" className="lg:col-span-6">
@@ -236,12 +223,9 @@ export const LandingPage: React.FC = () => {
             </article>
 
             <article className="cwk-art-lavender cwk-pastel-tile-border relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 shadow-md transition-transform hover:-translate-y-0.5">
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
-                  04
-                </span>
-                <StatPill type="live" label="WASM Ready" />
-              </div>
+              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
+                04
+              </span>
               <div className="relative z-10 space-y-1.5">
                 <h2 className="font-display text-[18px] font-bold leading-[24px] text-[var(--cwk-ink)]">
                   In-Browser Pyodide Lab

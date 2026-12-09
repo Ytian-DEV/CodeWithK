@@ -1,6 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 
@@ -11,21 +9,6 @@ export const CertificateHeroPreview: React.FC = () => {
         aria-hidden="true"
         className="cwk-art-peach pointer-events-none absolute -right-16 -top-16 h-40 w-56 rounded-full opacity-45 blur-2xl"
       />
-
-      {/* Block 1: Header */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
-          <span className="cwk-sense-orb h-3 w-3 shrink-0 rounded-full" aria-hidden="true" />
-          <span>Verifiable Track Diploma</span>
-        </span>
-        <Link
-          to="/verify"
-          className="inline-flex items-center gap-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--cwk-muted)] transition-colors hover:border-[var(--cwk-accent)]/40 hover:text-[var(--cwk-ink)]"
-        >
-          <span>Verify a Code</span>
-          <ArrowUpRight className="h-3.5 w-3.5 text-[var(--cwk-accent)]" />
-        </Link>
-      </div>
 
       {/* Block 2: Actual CodeWithK SciPy Diploma */}
       <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#E6E0D8] bg-white text-[#1C1917] shadow-md">
