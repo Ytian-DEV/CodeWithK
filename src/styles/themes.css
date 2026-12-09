@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
   :root,
   [data-theme="light"] {
@@ -191,7 +195,8 @@
   pre,
   kbd,
   .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-optical-sizing: auto;
     font-variant-numeric: tabular-nums;
   }
 

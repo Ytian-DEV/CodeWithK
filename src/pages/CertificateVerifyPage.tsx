@@ -58,7 +58,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.stroke();
 
   ctx.fillStyle = '#14101A';
-  ctx.font = '700 34px "JetBrains Mono", monospace';
+  ctx.font = '700 34px "Fira Code", monospace';
   ctx.fillText('</ck>', 160, 140);
 
   ctx.textAlign = 'left';
@@ -72,7 +72,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.lineWidth = 2;
   ctx.strokeRect(390, 56, 132, 132);
   ctx.fillStyle = '#14101A';
-  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.font = '700 28px "Fira Code", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('</ck>', 456, 118);
   ctx.font = '600 14px "Space Grotesk", sans-serif';
@@ -121,7 +121,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.fillText('Curriculum & Lab Engineering', 1100, 424);
   if (cert.bossScorePct !== undefined) {
     ctx.fillStyle = '#B53D5E';
-    ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.font = '500 15px "Fira Code", monospace';
     ctx.fillText(`Boss Mastery: ${cert.bossScorePct}%`, 1100, 452);
   }
 
@@ -137,7 +137,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.font = '600 14px Inter, sans-serif';
   ctx.fillText('Verify this certificate at:', 1370, 910);
   ctx.fillStyle = '#0284C7';
-  ctx.font = '500 14px "JetBrains Mono", monospace';
+  ctx.font = '500 14px "Fira Code", monospace';
   ctx.fillText(`https://codewithk.dev/verify/${cert.verificationCode}`, 1370, 934);
 
   const link = document.createElement('a');
