@@ -73,33 +73,41 @@ export const OnboardingModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
     >
-      <div className="cwk-ambient-canvas w-full max-w-lg rounded-[28px] border border-[var(--cwk-border)] p-3 shadow-2xl">
-        <div className="rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 text-[var(--cwk-ink)]">
+      <div className="cwk-refracted-glass relative w-full max-w-lg overflow-hidden rounded-[30px] p-6 text-[var(--cwk-ink)] shadow-2xl sm:p-8">
+        <div
+          className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-44 opacity-70"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10">
           <div className="mb-6 flex items-center justify-between">
             <LogoMark variant={theme === 'dark' ? 'dark' : 'light'} showWordmark size="sm" />
-            <span className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--cwk-muted)]">
+            <span className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/80 px-3 py-1 font-mono text-[11px] font-medium text-[var(--cwk-muted)] shadow-2xs">
               Step {step} of 2
             </span>
           </div>
 
           {step === 1 ? (
             <div className="space-y-5">
-              <div>
-                <h2 id="onboarding-title" className="font-display text-2xl font-bold">
-                  Personalize your studio profile
-                </h2>
-                <p className="mt-1 text-[13px] text-[var(--cwk-muted)]">
-                  This name appears on your Learning Hub and earned CodeWithK certificates.
-                </p>
+              <div className="flex items-start gap-3.5">
+                <span className="cwk-sense-orb mt-1 h-9 w-9 shrink-0 rounded-full" aria-hidden="true" />
+                <div>
+                  <h2 id="onboarding-title" className="font-display text-2xl font-bold leading-tight">
+                    Personalize your studio profile
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[var(--cwk-muted)]">
+                    This name appears on your Dashboard and earned CodeWithK certificates.
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-4 rounded-xl border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] p-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--cwk-pink)] font-display text-base font-bold text-[var(--cwk-on-pink)]">
+              <div className="flex items-center gap-4 rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 p-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--cwk-accent)] font-display text-base font-bold text-[var(--cwk-on-accent)] shadow-sm">
                   {initials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -113,7 +121,7 @@ export const OnboardingModal: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="onboarding-name" className="mb-1.5 block text-xs font-semibold">
+                <label htmlFor="onboarding-name" className="mb-1.5 block text-xs font-semibold text-[var(--cwk-muted)]">
                   Display Name
                 </label>
                 <input
@@ -122,26 +130,34 @@ export const OnboardingModal: React.FC = () => {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Ada Lovelace"
-                  className="w-full rounded-lg border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-3 py-2.5 text-sm text-[var(--cwk-ink)] focus:border-[var(--cwk-pink)] focus:outline-none"
+                  className="w-full rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 px-4 py-2.5 text-sm text-[var(--cwk-ink)] transition-all focus:border-[var(--cwk-accent)] focus:bg-[var(--cwk-surface)] focus:ring-4 focus:ring-[var(--cwk-accent)]/12 focus:outline-none"
                 />
                 {nameError && <p className="mt-1.5 text-xs text-[var(--cwk-coral)]">{nameError}</p>}
               </div>
 
-              <div className="flex justify-end">
-                <Button variant="primary" pill onClick={handleNext}>
+              <div className="flex justify-end pt-1">
+                <Button
+                  variant="primary"
+                  pill
+                  onClick={handleNext}
+                  className="shadow-[0_10px_24px_-6px_rgba(232,106,51,0.45)]"
+                >
                   Continue →
                 </Button>
               </div>
             </div>
           ) : (
             <div className="space-y-5">
-              <div>
-                <h2 id="onboarding-title" className="font-display text-2xl font-bold">
-                  Pick your SciPy study rhythm
-                </h2>
-                <p className="mt-1 text-[13px] text-[var(--cwk-muted)]">
-                  You can change both your study cadence and default layout anytime in Profile.
-                </p>
+              <div className="flex items-start gap-3.5">
+                <span className="cwk-sense-orb mt-1 h-9 w-9 shrink-0 rounded-full" aria-hidden="true" />
+                <div>
+                  <h2 id="onboarding-title" className="font-display text-2xl font-bold leading-tight">
+                    Pick your SciPy study rhythm
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[var(--cwk-muted)]">
+                    You can change both your study cadence and default layout anytime in Settings.
+                  </p>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -154,10 +170,10 @@ export const OnboardingModal: React.FC = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => setPaceMode(opt.id)}
-                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
+                      className={`flex cursor-pointer items-center justify-between rounded-[20px] border px-4 py-3 text-left transition-colors ${
                         paceMode === opt.id
-                          ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink-soft)]'
-                          : 'border-[var(--cwk-border)] bg-[var(--cwk-elevated)] hover:border-[var(--cwk-border-strong)]'
+                          ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent-soft)]'
+                          : 'border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 hover:border-[var(--cwk-border-strong)]'
                       }`}
                     >
                       <div>
@@ -167,7 +183,7 @@ export const OnboardingModal: React.FC = () => {
                       <span
                         className={`h-3.5 w-3.5 rounded-full border ${
                           paceMode === opt.id
-                            ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink)]'
+                            ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent)]'
                             : 'border-[var(--cwk-border-strong)]'
                         }`}
                       />
@@ -186,10 +202,10 @@ export const OnboardingModal: React.FC = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => setPreferredView(opt.id)}
-                      className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
+                      className={`cursor-pointer rounded-[20px] border p-3 text-left transition-colors ${
                         preferredView === opt.id
-                          ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink-soft)]'
-                          : 'border-[var(--cwk-border)] bg-[var(--cwk-elevated)] hover:border-[var(--cwk-border-strong)]'
+                          ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent-soft)]'
+                          : 'border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 hover:border-[var(--cwk-border-strong)]'
                       }`}
                     >
                       <div className="text-xs font-semibold text-[var(--cwk-ink)]">{opt.label}</div>
@@ -202,10 +218,16 @@ export const OnboardingModal: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <Button variant="ghost" onClick={() => setStep(1)}>
+                <Button variant="ghost" pill onClick={() => setStep(1)}>
                   ← Back
                 </Button>
-                <Button variant="primary" pill loading={saving} onClick={handleFinish}>
+                <Button
+                  variant="primary"
+                  pill
+                  loading={saving}
+                  onClick={handleFinish}
+                  className="shadow-[0_10px_24px_-6px_rgba(232,106,51,0.45)]"
+                >
                   Start Track #1: SciPy
                 </Button>
               </div>

@@ -210,7 +210,7 @@ export const TrackWorkspacePage: React.FC = () => {
   const renderRailContent = () => (
     <div className="flex h-full flex-col justify-between gap-6">
       <div className="space-y-5">
-        <div className="space-y-2 rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-3.5 shadow-2xs">
+        <div className="cwk-refracted-glass space-y-2 rounded-[20px] p-3.5">
           <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
             <span>Track #1: SciPy</span>
             <span className="font-semibold text-[var(--cwk-ink)]">{completedChaptersCount}/10</span>
@@ -282,8 +282,8 @@ export const TrackWorkspacePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-3 font-mono text-[11px] text-[var(--cwk-subtle)]">
-        10 Core Chapters &bull; 17 Modules Live
+      <div className="px-3 font-mono text-[11px] whitespace-nowrap text-[var(--cwk-subtle)]">
+        10 Chapters &bull; 17 Modules
       </div>
     </div>
   );
@@ -454,8 +454,14 @@ export const TrackWorkspacePage: React.FC = () => {
           <main
             id="main-content"
             style={{ boxShadow: 'var(--cwk-card-shadow)' }}
-            className="min-h-full w-full rounded-[26px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-md sm:p-7"
+            className="relative min-h-full w-full overflow-hidden rounded-[28px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-xl sm:p-7"
           >
+            <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-56 opacity-65" aria-hidden="true" />
+            <div
+              aria-hidden="true"
+              className="cwk-art-peach pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl"
+            />
+            <div className="relative z-10">
             {routeTool === 'lab' ? (
               <PyodideSandboxView />
             ) : routeTool === 'exercises' ? (
@@ -687,6 +693,7 @@ export const TrackWorkspacePage: React.FC = () => {
                 {chapterFooterNav}
               </div>
             )}
+            </div>
           </main>
         </div>
       </div>

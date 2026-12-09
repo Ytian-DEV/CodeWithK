@@ -120,34 +120,35 @@ export const PyodideEditorPane: React.FC<PyodideEditorPaneProps> = ({
   const meta = STATUS_META[status];
 
   return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-[#22202B] bg-[#111015] p-4 text-[#F8F7FA]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-mono text-xs">
-          <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
-          <span className={meta.textClass}>{title ?? meta.label}</span>
-        </div>
+    <div className="cwk-refracted-glass rounded-[26px] p-2.5 sm:p-3">
+      <div className="flex flex-col gap-3 rounded-[18px] border border-[#2B2838] bg-[#141219] p-4 text-[#F8F7FA] shadow-md">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+            <span className={meta.textClass}>{title ?? meta.label}</span>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setCode(initialCode);
-              setOutput(null);
-            }}
-            className="cursor-pointer rounded-[8px] border border-[#22202B] bg-[#191720] px-3 py-1.5 text-xs font-semibold text-[#9B96A8] transition-colors hover:text-[#F8F7FA]"
-          >
-            Reset
-          </button>
-          <button
-            type="button"
-            disabled={running}
-            onClick={() => void handleRun()}
-            className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--cwk-on-accent)] transition-all hover:brightness-95 disabled:opacity-50"
-          >
-            {running ? 'Running…' : verifyCode ? 'Run & Check' : 'Run Ctrl+Enter'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCode(initialCode);
+                setOutput(null);
+              }}
+              className="cursor-pointer rounded-full border border-[#2B2838] bg-[#1D1A26] px-3.5 py-1.5 text-xs font-semibold text-[#A39EB2] transition-colors hover:text-[#F8F7FA]"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              disabled={running}
+              onClick={() => void handleRun()}
+              className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95 disabled:opacity-50"
+            >
+              {running ? 'Running…' : verifyCode ? 'Run & Check' : 'Run Ctrl+Enter'}
+            </button>
+          </div>
         </div>
-      </div>
 
       <textarea
         value={code}
@@ -196,6 +197,7 @@ export const PyodideEditorPane: React.FC<PyodideEditorPaneProps> = ({
             )}
           </div>
         )}
+      </div>
       </div>
     </div>
   );

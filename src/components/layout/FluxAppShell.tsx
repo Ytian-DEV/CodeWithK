@@ -197,10 +197,7 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
       </div>
 
       {/* Compact Study Pace Card */}
-      <div
-        className="flex flex-col gap-2.5 rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
-        style={{ boxShadow: 'var(--cwk-card-shadow)' }}
-      >
+      <div className="cwk-refracted-glass flex flex-col gap-2.5 rounded-[22px] p-4">
         <div className="flex items-center justify-between gap-2">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--cwk-accent-ink)]">
             Study Pace
@@ -268,9 +265,18 @@ export const FluxAppShell: React.FC<FluxAppShellProps> = ({ children }) => {
         <main
           id="main-content"
           style={{ boxShadow: 'var(--cwk-card-shadow)' }}
-          className="min-h-full w-full flex-1 overflow-x-hidden rounded-[28px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-md sm:p-8"
+          className="relative min-h-full w-full flex-1 overflow-x-hidden rounded-[30px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-xl sm:p-8"
         >
-          <div className="mx-auto w-full max-w-[1360px]">{children}</div>
+          <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-60 opacity-65" aria-hidden="true" />
+          <div
+            aria-hidden="true"
+            className="cwk-art-peach pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="cwk-art-rose pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full opacity-20 blur-3xl"
+          />
+          <div className="relative z-10 mx-auto w-full max-w-[1360px]">{children}</div>
         </main>
       </div>
     </div>
