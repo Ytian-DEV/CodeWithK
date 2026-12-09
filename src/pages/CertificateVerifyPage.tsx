@@ -50,7 +50,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.lineWidth = 4;
   ctx.stroke();
 
-  ctx.strokeStyle = '#F28CB4';
+  ctx.strokeStyle = '#D9677F';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(160, 128, 78, 0, Math.PI * 2);
@@ -119,7 +119,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.font = '500 16px Inter, sans-serif';
   ctx.fillText('Curriculum & Lab Engineering', 1100, 424);
   if (cert.bossScorePct !== undefined) {
-    ctx.fillStyle = '#C7467B';
+    ctx.fillStyle = '#B53D5E';
     ctx.font = '500 15px "JetBrains Mono", monospace';
     ctx.fillText(`Boss Mastery: ${cert.bossScorePct}%`, 1100, 452);
   }
@@ -416,7 +416,7 @@ export const CertificateVerifyPage: React.FC = () => {
                       <span className="font-mono text-xs leading-[18px] text-[#14101A]">
                         10 Modules
                       </span>
-                      <span className="text-xs font-medium leading-4 text-[#C7467B]">
+                      <span className="text-xs font-medium leading-4 text-[#B53D5E]">
                         SciPy Track
                       </span>
                     </div>
@@ -513,7 +513,7 @@ export const CertificateVerifyPage: React.FC = () => {
                 <div className="grid md:grid-cols-12">
                   <div className="flex flex-col border-b border-[#E6E2EA] bg-[#F7F1F5] md:col-span-4 md:border-b-0 md:border-r lg:col-span-3">
                     <div className="relative mx-auto flex w-40 flex-col items-center bg-[#14101A] pb-10 pt-6 [clip-path:polygon(0_0,100%_0,100%_100%,50%_88%,0_100%)]">
-                      <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#14101A] bg-white p-2 ring-2 ring-[#F28CB4]">
+                      <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#14101A] bg-white p-2 ring-2 ring-[#D9677F]">
                         <LogoMark variant="light" size="sm" />
                       </div>
                     </div>
@@ -525,7 +525,7 @@ export const CertificateVerifyPage: React.FC = () => {
                     <ul className="space-y-2 px-5 py-6 text-[11px] font-semibold leading-snug text-[#14101A]">
                       {SCIPY_CHAPTERS.map((ch) => (
                         <li key={ch.id} className="flex items-start gap-2">
-                          <span className="font-mono text-[10px] text-[#C7467B]">
+                          <span className="font-mono text-[10px] text-[#B53D5E]">
                             {String(ch.order).padStart(2, '0')}.
                           </span>
                           <span>{ch.title}</span>
@@ -574,7 +574,7 @@ export const CertificateVerifyPage: React.FC = () => {
                           Curriculum &amp; Lab Engineering
                         </div>
                         {cert.bossScorePct !== undefined && (
-                          <div className="mt-1 font-mono text-[11px] text-[#C7467B]">
+                          <div className="mt-1 font-mono text-[11px] text-[#B53D5E]">
                             Boss Mastery: {cert.bossScorePct}%
                           </div>
                         )}

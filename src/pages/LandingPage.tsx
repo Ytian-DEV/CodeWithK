@@ -63,7 +63,7 @@ export const LandingPage: React.FC = () => {
             {isAuthenticated ? (
               <Link
                 to="/hub"
-                className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95"
+                className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95"
               >
                 Open Dashboard
               </Link>
@@ -77,7 +77,7 @@ export const LandingPage: React.FC = () => {
                 </Link>
                 <Link
                   to="/signup"
-                  className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95"
+                  className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95"
                 >
                   Start Learning Free
                 </Link>
@@ -115,7 +115,7 @@ export const LandingPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to={isAuthenticated ? '/hub' : '/signup'}
-                  className="rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_12px_26px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95"
+                  className="rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_12px_26px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95"
                 >
                   {isAuthenticated ? 'Open Dashboard →' : 'Start Learning Free →'}
                 </Link>

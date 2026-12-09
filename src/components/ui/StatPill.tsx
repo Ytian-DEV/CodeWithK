@@ -29,7 +29,7 @@ const ICON_MAP: Record<StatPillType, React.ReactNode> = {
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M12 2.5c2 3.5 5.5 6 5.5 10.5a5.5 5.5 0 11-11 0c0-2.5 1.2-4.8 2.8-6.4 0 2.2 1.4 3.2 2.7 3.2-.8-2.3 0-5.3 0-7.3z"
-        fill="#E86A33"
+        fill="#D9677F"
       />
     </svg>
   ),

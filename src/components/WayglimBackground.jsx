@@ -245,8 +245,8 @@ const WAYGLIM_SETTINGS = {
 };
 
 const WAYGLIM_BACKGROUND = "rgb(13, 7, 9)";
-const WAYGLIM_LIGHT_BG_RGB = [0.9804, 0.9725, 0.9608]; // #FAF8F5
-const WAYGLIM_LIGHT_BACKGROUND = "rgb(250, 248, 245)";
+const WAYGLIM_LIGHT_BG_RGB = [0.9922, 0.9765, 0.9804]; // #FDF9FA
+const WAYGLIM_LIGHT_BACKGROUND = "rgb(253, 249, 250)";
 const WAYGLIM_ASPECT = 1.777778;
 
 export default function WayglimBackground({ className, style, layout = "fill", paused = false, label, variant = "dark" }) {

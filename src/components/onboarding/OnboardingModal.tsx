@@ -140,7 +140,7 @@ export const OnboardingModal: React.FC = () => {
                   variant="primary"
                   pill
                   onClick={handleNext}
-                  className="shadow-[0_10px_24px_-6px_rgba(232,106,51,0.45)]"
+                  className="shadow-[0_10px_24px_-6px_rgba(217,103,127,0.45)]"
                 >
                   Continue →
                 </Button>
@@ -226,7 +226,7 @@ export const OnboardingModal: React.FC = () => {
                   pill
                   loading={saving}
                   onClick={handleFinish}
-                  className="shadow-[0_10px_24px_-6px_rgba(232,106,51,0.45)]"
+                  className="shadow-[0_10px_24px_-6px_rgba(217,103,127,0.45)]"
                 >
                   Start Track #1: SciPy
                 </Button>

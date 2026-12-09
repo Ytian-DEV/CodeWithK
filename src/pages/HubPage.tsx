@@ -444,7 +444,7 @@ export const HubPage: React.FC = () => {
 
                       <Link
                         to={`/tracks/scipy/lesson/${nextChapter.id}`}
-                        className="inline-flex items-center gap-2 rounded-full bg-[var(--cwk-accent)] px-5 py-2.5 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-[0_10px_24px_-6px_rgba(232,106,51,0.42)] transition-all hover:brightness-95"
+                        className="inline-flex items-center gap-2 rounded-full bg-[var(--cwk-accent)] px-5 py-2.5 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-[0_10px_24px_-6px_rgba(217,103,127,0.42)] transition-all hover:brightness-95"
                       >
                         <span>
                           {lessonProgress.length === 0

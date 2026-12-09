@@ -146,7 +146,7 @@ export const ProfilePage: React.FC = () => {
             <div>
               <h2 className="font-display text-[18px] font-bold leading-6">Workspace Theme</h2>
               <p className="mt-1 text-xs text-[var(--cwk-muted)]">
-                Switch cleanly between Warm Daylight and Velvet Obsidian across your studio.
+                Switch cleanly between Rose Daylight and Velvet Rose across your studio.
               </p>
             </div>
 

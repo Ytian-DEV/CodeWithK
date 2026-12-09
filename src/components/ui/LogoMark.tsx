@@ -15,7 +15,7 @@ const SIZE_MAP = {
 
 /**
  * Official CodeWithK 06 · Split Keycap (</ck>) mark.
- * Strict 1.6:1 aspect ratio; warm orange accent keycap adapts across light & dark surfaces.
+ * Strict 1.6:1 aspect ratio; rose pink accent keycap adapts across light & dark surfaces.
  */
 export const LogoMark: React.FC<LogoMarkProps> = ({
   variant = 'light',
@@ -24,9 +24,9 @@ export const LogoMark: React.FC<LogoMarkProps> = ({
   className = '',
 }) => {
   const dims = SIZE_MAP[size];
-  const accentFill = variant === 'dark' ? '#F48452' : '#E86A33';
-  const mainFill = variant === 'dark' ? '#F8F7FA' : '#1C1917';
-  const wordmarkColor = variant === 'dark' ? 'text-[#F8F7FA]' : 'text-[#1C1917]';
+  const accentFill = variant === 'dark' ? '#EE8BA3' : '#D9677F';
+  const mainFill = variant === 'dark' ? '#FBF7F9' : '#1D1619';
+  const wordmarkColor = variant === 'dark' ? 'text-[#FBF7F9]' : 'text-[#1D1619]';
 
   return (
     <span className={`inline-flex items-center gap-3 select-none ${className}`}>

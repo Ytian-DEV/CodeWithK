@@ -258,7 +258,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 <span className="text-[#C8C3D6]">
                   &gt;&gt;&gt; res = minimize(f, x0=-2.4, method=&apos;BFGS&apos;)
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#1F1D2B] px-3 py-1 text-[11px] font-medium text-[#F48452]">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#1F1D2B] px-3 py-1 text-[11px] font-medium text-[#EE8BA3]">
                   <span className="h-2 w-2 rounded-full bg-[#34D399]" aria-hidden="true" />
                   x* = -1.306 &middot; converged
                 </span>
@@ -411,7 +411,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-1 w-full cursor-pointer rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_10px_24px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95 active:scale-[0.99] disabled:opacity-50"
+                className="mt-1 w-full cursor-pointer rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_10px_24px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95 active:scale-[0.99] disabled:opacity-50"
               >
                 {loading
                   ? 'Authenticating...'
