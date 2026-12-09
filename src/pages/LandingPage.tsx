@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { CurveOptimizerTeaser } from '@/components/landing/CurveOptimizerTeaser';
+import { CertificateHeroPreview } from '@/components/landing/CertificateHeroPreview';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { StatPill } from '@/components/ui/StatPill';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -17,12 +17,11 @@ export const LandingPage: React.FC = () => {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const theme = useUiStore((s) => s.theme);
-  const [teaserX0, setTeaserX0] = useState<number>(-2.4);
+  const [previewName, setPreviewName] = useState<string>('');
   const logoVariant = theme === 'dark' ? 'dark' : 'light';
 
   const handleTryDemo = () => {
-    setTeaserX0((prev) => (prev < 0 ? 3.5 : -2.4));
-    const el = document.getElementById('teaser-x0-slider');
+    const el = document.getElementById('cert-preview-name');
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el?.focus();
   };
@@ -47,10 +46,10 @@ export const LandingPage: React.FC = () => {
               Workspace
             </a>
             <a
-              href="#lab-preview"
+              href="#certificate-preview"
               className="rounded-full px-4 py-1.5 transition-colors hover:bg-[var(--cwk-surface)] hover:text-[var(--cwk-ink)]"
             >
-              Interactive Lab
+              Certificates
             </a>
             <Link
               to={isAuthenticated ? '/hub' : '/signup'}
@@ -143,7 +142,7 @@ export const LandingPage: React.FC = () => {
                   onClick={handleTryDemo}
                   className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] shadow-2xs transition-colors hover:border-[var(--cwk-border-strong)]"
                 >
-                  Try Interactive Demo
+                  Preview Your Certificate
                 </button>
               </div>
 
@@ -153,8 +152,11 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div id="lab-preview" className="lg:col-span-6">
-              <CurveOptimizerTeaser x0={teaserX0} onChangeX0={setTeaserX0} />
+            <div id="certificate-preview" className="lg:col-span-6">
+              <CertificateHeroPreview
+                recipientName={previewName}
+                onChangeRecipientName={setPreviewName}
+              />
             </div>
           </section>
 
