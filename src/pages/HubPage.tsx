@@ -391,7 +391,6 @@ export const HubPage: React.FC = () => {
 
                     <div className="relative z-10 flex max-w-xl flex-col gap-2.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <StatPill type="live" label="Live Track #1" />
                         <span className="rounded-full bg-[var(--cwk-surface)]/80 px-3 py-1 font-mono text-[11px] font-medium text-[var(--cwk-ink)] backdrop-blur-xs">
                           10 Chapters · 17 Modules
                         </span>
