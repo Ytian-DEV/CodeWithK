@@ -16,7 +16,8 @@ const QUICK_REFERENCE: Record<string, string> = {
   'scipy-08': 'scipy.io.savemat(buf, data) | scipy.io.loadmat(buf, squeeze_me=True)',
   'scipy-09': 'interp1d(x, y), CubicSpline(x, y), UnivariateSpline(x, y), Rbf(x, y)',
   'scipy-10': 'ttest_ind(a, b), kstest(x, "norm"), describe(x), skew, kurtosis, normaltest',
-  'scipy-11': 'special.gamma, erf, comb | integrate.quad, solve_ivp | linalg.solve, det | fft.rfft | signal.find_peaks',
+  'scipy-11':
+    'special.jn, yn, jn_zeros, gamma | integrate.quad, dblquad, odeint | linalg.solve | fft.rfft, signal.find_peaks',
 };
 
 const MASTERY_TOOLS = [

@@ -35,7 +35,7 @@ export const SCIPY_CHAPTERS: ChapterSummary[] = [
   { id: 'scipy-08', order: 8, slug: 'matlab-arrays', title: 'Matlab Arrays', estimatedMinutes: 9 },
   { id: 'scipy-09', order: 9, slug: 'interpolation', title: 'Interpolation', estimatedMinutes: 13 },
   { id: 'scipy-10', order: 10, slug: 'significance-tests', title: 'Significance Tests', estimatedMinutes: 15 },
-  { id: 'scipy-11', order: 11, slug: 'user-guide', title: 'SciPy User Guide', estimatedMinutes: 20 },
+  { id: 'scipy-11', order: 11, slug: 'user-guide', title: 'SciPy User Guide', estimatedMinutes: 25 },
 ];
 
 export const TRACK_REGISTRY: TrackCatalogEntry[] = [
