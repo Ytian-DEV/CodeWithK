@@ -35,6 +35,7 @@ export const SCIPY_CHAPTERS: ChapterSummary[] = [
   { id: 'scipy-08', order: 8, slug: 'matlab-arrays', title: 'Matlab Arrays', estimatedMinutes: 9 },
   { id: 'scipy-09', order: 9, slug: 'interpolation', title: 'Interpolation', estimatedMinutes: 13 },
   { id: 'scipy-10', order: 10, slug: 'significance-tests', title: 'Significance Tests', estimatedMinutes: 15 },
+  { id: 'scipy-11', order: 11, slug: 'user-guide', title: 'SciPy User Guide', estimatedMinutes: 20 },
 ];
 
 export const TRACK_REGISTRY: TrackCatalogEntry[] = [
@@ -43,10 +44,10 @@ export const TRACK_REGISTRY: TrackCatalogEntry[] = [
     title: 'SciPy — Scientific Python Lab',
     shortTitle: 'SciPy',
     tagline:
-      'Optimizers, sparse CSR matrices, Dijkstra graphs, spatial geometry, splines, and significance tests with live Pyodide execution.',
+      'Optimizers, sparse CSR matrices, Dijkstra graphs, spatial geometry, splines, significance tests, special functions, integration, linear algebra & FFT.',
     language: 'Python',
     runnerType: 'pyodide',
-    moduleCount: 17,
+    moduleCount: 19,
     status: 'live',
     accentColor: '#D9677F',
     chapters: SCIPY_CHAPTERS,

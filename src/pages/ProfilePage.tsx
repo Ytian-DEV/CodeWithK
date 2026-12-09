@@ -294,7 +294,7 @@ export const ProfilePage: React.FC = () => {
             {certificates.length === 0 ? (
               <EmptyState
                 title="No certificates issued yet"
-                description="Score 80% or higher on the 10-chapter SciPy Mock Exam to unlock your printable diploma."
+                description="Score 80% or higher on the 11-chapter SciPy Mock Exam to unlock your printable diploma."
               />
             ) : (
               <div className="space-y-2">

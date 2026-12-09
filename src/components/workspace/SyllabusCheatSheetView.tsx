@@ -16,11 +16,13 @@ const QUICK_REFERENCE: Record<string, string> = {
   'scipy-08': 'scipy.io.savemat(buf, data) | scipy.io.loadmat(buf, squeeze_me=True)',
   'scipy-09': 'interp1d(x, y), CubicSpline(x, y), UnivariateSpline(x, y), Rbf(x, y)',
   'scipy-10': 'ttest_ind(a, b), kstest(x, "norm"), describe(x), skew, kurtosis, normaltest',
+  'scipy-11': 'special.gamma, erf, comb | integrate.quad, solve_ivp | linalg.solve, det | fft.rfft | signal.find_peaks',
 };
 
 const MASTERY_TOOLS = [
   { label: 'Pyodide Lab', to: '/tracks/scipy/lab', desc: 'Scratchpad Python/SciPy WASM console' },
-  { label: 'Exercises Hub', to: '/tracks/scipy/exercises', desc: 'All graded MCQs and live Python checks' },
+  { label: 'Exercises Hub', to: '/tracks/scipy/exercises', desc: 'All programming, tracing, and blank drills' },
+  { label: 'Final Practice', to: '/tracks/scipy/practice', desc: '12 cross-chapter cumulative capstone challenges' },
   { label: 'Boss Quiz (25Q)', to: '/tracks/scipy/quiz', desc: 'Timed or practice track assessment (80%+ certifies)' },
   { label: 'Mistakes Vault', to: '/tracks/scipy/mistakes', desc: 'Spaced review queue of missed items' },
   { label: 'Flashcard Deck', to: '/tracks/scipy/deck', desc: 'Keyboard-driven intuition recall deck' },
@@ -52,7 +54,8 @@ export const SyllabusCheatSheetView: React.FC = () => {
             SciPy Syllabus &amp; Cheat Sheet
           </h1>
           <p className="mt-1 text-sm text-[var(--cwk-muted)]">
-            Search all 10 SciPy modules, core API signatures, and workspace tools.
+            Search all {SCIPY_CHAPTER_CONTENT.length} SciPy chapters, core API signatures, and
+            workspace tools.
           </p>
         </div>
 

@@ -7,9 +7,14 @@ export type VisualizerId =
   | 'interpolation'
   | 'significance';
 
+export interface BlankSlot {
+  placeholder?: string;
+  accepted: string[];
+}
+
 export interface ChallengeSpec {
   id: string;
-  kind: 'mcq' | 'code';
+  kind: 'mcq' | 'code' | 'trace' | 'fill-blank';
   eyebrow: string;
   prompt: string;
   codeSnippet?: string;
@@ -17,6 +22,10 @@ export interface ChallengeSpec {
   correctOptionIndex?: number;
   starterCode?: string;
   verifyCode?: string;
+  expectedOutputs?: string[];
+  tracePlaceholder?: string;
+  codeTemplate?: string;
+  blanks?: BlankSlot[];
   hints: [string, string, string];
   explanation: string;
   xpReward: number;

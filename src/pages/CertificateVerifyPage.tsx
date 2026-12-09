@@ -41,7 +41,7 @@ function downloadDiplomaPng(cert: CertificateRecord, formattedDate: string) {
   ctx.fillStyle = '#F8F7FA';
   ctx.font = '600 16px Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('10 Modules • SciPy', 160, 264);
+  ctx.fillText(`${SCIPY_CHAPTERS.length} Modules • SciPy`, 160, 264);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
@@ -419,7 +419,7 @@ export const CertificateVerifyPage: React.FC = () => {
                         </svg>
                       </div>
                       <span className="font-mono text-xs leading-[18px] text-[#14101A]">
-                        10 Modules
+                        {SCIPY_CHAPTERS.length} Modules
                       </span>
                       <span className="text-xs font-medium leading-4 text-[#B53D5E]">
                         SciPy Track
@@ -524,7 +524,7 @@ export const CertificateVerifyPage: React.FC = () => {
                     </div>
 
                     <div className="bg-[#241E2E] px-4 py-2 text-center font-display text-xs font-bold tracking-wider text-[#F8F7FA]">
-                      10 Modules &bull; SciPy
+                      {SCIPY_CHAPTERS.length} Modules &bull; SciPy
                     </div>
 
                     <ul className="space-y-2 px-5 py-6 text-[11px] font-semibold leading-snug text-[#14101A]">
@@ -563,8 +563,8 @@ export const CertificateVerifyPage: React.FC = () => {
                           SciPy — Scientific Python Lab
                         </div>
                         <p className="max-w-2xl text-[13px] leading-relaxed text-[#5D5768]">
-                          Learners who earn the CodeWithK SciPy Track Certificate have completed ten
-                          interactive lab modules, built intuition through live mathematical
+                          Learners who earn the CodeWithK SciPy Track Certificate have completed
+                          eleven interactive lab modules, built intuition through live mathematical
                           visualizers, and executed real Python and SciPy programs in-browser.
                         </p>
                       </div>

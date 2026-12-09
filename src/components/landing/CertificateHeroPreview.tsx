@@ -50,7 +50,7 @@ export const CertificateHeroPreview: React.FC = () => {
             </div>
 
             <div className="bg-[#2A1F26] px-3 py-1.5 text-center font-mono text-[10px] font-semibold tracking-wider text-[#FDF9FA]">
-              10 Modules &bull; SciPy
+              {SCIPY_CHAPTERS.length} Modules &bull; SciPy
             </div>
 
             <ul className="space-y-1 px-3.5 py-3 text-[10px] leading-snug text-[#1D1619]">
@@ -84,7 +84,7 @@ export const CertificateHeroPreview: React.FC = () => {
                 SciPy — Scientific Python Lab
               </div>
               <p className="pt-1 text-[11px] leading-relaxed text-[#695B61]">
-                Completed ten interactive lab modules, built intuition through live mathematical
+                Completed eleven interactive lab modules, built intuition through live mathematical
                 visualizers, and executed real Python and SciPy programs in-browser.
               </p>
             </div>
