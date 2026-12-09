@@ -93,13 +93,17 @@ export const LandingPage: React.FC = () => {
         className="relative mx-2.5 mb-3 flex flex-1 flex-col justify-center overflow-hidden rounded-[32px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] backdrop-blur-xl sm:mx-5 sm:mb-5"
       >
         <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-72 opacity-80" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="cwk-light-stream-primary absolute -inset-y-1/2 left-[-25%] w-[68%]" />
+          <div className="cwk-light-stream-secondary absolute -inset-y-1/2 right-[-25%] w-[62%]" />
+        </div>
         <div
           aria-hidden="true"
-          className="cwk-art-peach pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-35 blur-3xl"
+          className="cwk-art-peach pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="cwk-art-lavender pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full opacity-35 blur-3xl"
+          className="cwk-art-lavender pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full opacity-30 blur-3xl"
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col gap-12 px-6 py-10 sm:px-10 lg:py-14">

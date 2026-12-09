@@ -133,6 +133,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       >
         {/* Left Sense-Inspired Pastel Editorial Showcase */}
         <aside className="cwk-ambient-canvas relative flex flex-col justify-between overflow-hidden border-b border-[var(--cwk-border)] p-6 sm:p-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-11">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div className="cwk-light-stream-primary absolute -inset-y-1/2 left-[-25%] w-[72%] opacity-80" />
+          </div>
           <div className="relative z-10 flex items-center justify-between gap-4">
             <Link to="/" className="inline-flex items-center">
               <LogoMark variant={logoVariant} showWordmark size="md" />
