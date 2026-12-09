@@ -1,38 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { LogoMark } from '@/components/ui/LogoMark';
-import { StatPill } from '@/components/ui/StatPill';
-import { SCIPY_CHAPTERS, TRACK_REGISTRY } from '@/engine/trackRegistry';
+import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 
-interface CertificateHeroPreviewProps {
-  recipientName: string;
-  onChangeRecipientName: (next: string) => void;
-}
-
-const PREVIEW_TRACK_IDS = [
-  { id: 'scipy', label: 'SciPy' },
-  { id: 'python-core', label: 'Python' },
-  { id: 'numpy', label: 'NumPy' },
-] as const;
-
-type PreviewTrackId = (typeof PREVIEW_TRACK_IDS)[number]['id'];
-
-export const CertificateHeroPreview: React.FC<CertificateHeroPreviewProps> = ({
-  recipientName,
-  onChangeRecipientName,
-}) => {
-  const [selectedTrackId, setSelectedTrackId] = useState<PreviewTrackId>('scipy');
-
-  const track = useMemo(
-    () => TRACK_REGISTRY.find((t) => t.id === selectedTrackId) ?? TRACK_REGISTRY[0],
-    [selectedTrackId],
-  );
-
-  const isLive = track.status === 'live';
-  const hasTypedName = recipientName.trim().length > 0;
-  const displayedName = recipientName.trim() || 'Your Name Here';
-
+export const CertificateHeroPreview: React.FC = () => {
   return (
     <div className="cwk-card-elevated relative flex flex-col gap-4 overflow-hidden rounded-[28px] p-5 text-[var(--cwk-ink)] sm:p-6">
       <div
@@ -55,7 +27,7 @@ export const CertificateHeroPreview: React.FC<CertificateHeroPreviewProps> = ({
         </Link>
       </div>
 
-      {/* Block 2: Crisp White Editorial Diploma Preview */}
+      {/* Block 2: Actual CodeWithK SciPy Diploma */}
       <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#E6E0D8] bg-white text-[#1C1917] shadow-md">
         {/* Guilloché Rosette Watermark */}
         <svg
@@ -100,59 +72,43 @@ export const CertificateHeroPreview: React.FC<CertificateHeroPreviewProps> = ({
             </div>
 
             <div className="bg-[#2A2523] px-3 py-1.5 text-center font-mono text-[10px] font-semibold tracking-wider text-[#FAF8F5]">
-              {track.moduleCount} Modules &bull; {track.shortTitle}
+              10 Modules &bull; SciPy
             </div>
 
-            {track.id === 'scipy' ? (
-              <ul className="space-y-1.5 px-3.5 py-3 text-[10px] leading-snug text-[#1C1917]">
-                {SCIPY_CHAPTERS.slice(0, 5).map((ch) => (
-                  <li key={ch.id} className="flex items-start gap-1.5 font-medium">
-                    <span className="font-mono text-[9px] text-[#C24E1D]">
-                      {String(ch.order).padStart(2, '0')}.
-                    </span>
-                    <span className="truncate">{ch.title}</span>
-                  </li>
-                ))}
-                <li className="pt-0.5 font-mono text-[9px] text-[#968E86]">
-                  + {SCIPY_CHAPTERS.length - 5} more chapters
+            <ul className="space-y-1 px-3.5 py-3 text-[10px] leading-snug text-[#1C1917]">
+              {SCIPY_CHAPTERS.map((ch) => (
+                <li key={ch.id} className="flex items-start gap-1.5 font-medium">
+                  <span className="font-mono text-[9px] text-[#C24E1D]">
+                    {String(ch.order).padStart(2, '0')}.
+                  </span>
+                  <span className="truncate">{ch.title}</span>
                 </li>
-              </ul>
-            ) : (
-              <div className="flex flex-1 flex-col justify-between gap-2 px-3.5 py-3 text-[10px] leading-relaxed text-[#665F58]">
-                <p>{track.tagline}</p>
-                <p className="font-mono text-[9px] text-[#968E86]">
-                  Status: Planned in modular engine
-                </p>
-              </div>
-            )}
+              ))}
+            </ul>
           </div>
 
           {/* Right Main Diploma Body */}
-          <div className="relative flex flex-col justify-between gap-4 p-5 sm:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="relative flex flex-col justify-between gap-4 p-5 sm:col-span-8 sm:p-6">
+            <div>
               <div className="inline-flex items-center gap-2 rounded-xl border border-[#EAE2DA] bg-white px-3 py-1.5">
                 <LogoMark variant="light" showWordmark size="sm" />
               </div>
-              <StatPill type={isLive ? 'live' : 'planned'} label={isLive ? 'Live' : 'Planned'} />
             </div>
 
             <div className="space-y-1.5 py-1">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#968E86]">
-                Interactive Preview
-              </p>
-              <div
-                className={`font-display text-xl font-bold tracking-tight sm:text-2xl ${
-                  hasTypedName ? 'text-[#1C1917]' : 'text-[#968E86]'
-                }`}
-              >
-                {displayedName}
+              <div className="font-display text-2xl font-bold tracking-tight text-[#1C1917]">
+                Your Name
               </div>
               <p className="text-[11px] text-[#665F58]">
-                has completed the interactive, hands-on Track Certificate
+                has successfully completed the interactive, hands-on Track Certificate
               </p>
-              <div className="pt-0.5 font-display text-base font-bold text-[#1C1917] sm:text-lg">
-                {track.title}
+              <div className="pt-0.5 font-display text-lg font-bold text-[#1C1917] sm:text-xl">
+                SciPy — Scientific Python Lab
               </div>
+              <p className="pt-1 text-[11px] leading-relaxed text-[#665F58]">
+                Completed ten interactive lab modules, built intuition through live mathematical
+                visualizers, and executed real Python and SciPy programs in-browser.
+              </p>
             </div>
 
             <div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#EAE2DA] pt-3">
@@ -167,45 +123,6 @@ export const CertificateHeroPreview: React.FC<CertificateHeroPreviewProps> = ({
               </span>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Block 3: Bottom Interactive Sense Pill Controls */}
-      <div className="relative z-10 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <input
-          id="cert-preview-name"
-          type="text"
-          maxLength={36}
-          value={recipientName}
-          onChange={(e) => onChangeRecipientName(e.target.value)}
-          placeholder="Type your name to preview…"
-          aria-label="Preview recipient name on certificate"
-          className="min-w-0 flex-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-4 py-2 text-xs text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] focus:border-[var(--cwk-accent)] focus:bg-[var(--cwk-surface)] focus:outline-none"
-        />
-
-        <div
-          role="group"
-          aria-label="Select track for certificate preview"
-          className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-1"
-        >
-          {PREVIEW_TRACK_IDS.map((item) => {
-            const active = selectedTrackId === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedTrackId(item.id)}
-                style={active ? { boxShadow: 'var(--cwk-pill-active-shadow)' } : undefined}
-                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] transition-all ${
-                  active
-                    ? 'bg-[var(--cwk-pill-active-bg)] font-semibold text-[var(--cwk-pill-active-ink)]'
-                    : 'font-medium text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
         </div>
       </div>
     </div>

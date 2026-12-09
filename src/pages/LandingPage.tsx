@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CertificateHeroPreview } from '@/components/landing/CertificateHeroPreview';
@@ -17,14 +17,7 @@ export const LandingPage: React.FC = () => {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const theme = useUiStore((s) => s.theme);
-  const [previewName, setPreviewName] = useState<string>('');
   const logoVariant = theme === 'dark' ? 'dark' : 'light';
-
-  const handleTryDemo = () => {
-    const el = document.getElementById('cert-preview-name');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    el?.focus();
-  };
 
   return (
     <div className="cwk-ambient-canvas flex min-h-screen w-full flex-col text-[var(--cwk-ink)]">
@@ -137,13 +130,12 @@ export const LandingPage: React.FC = () => {
                 >
                   {isAuthenticated ? 'Open Dashboard →' : 'Start Learning Free →'}
                 </Link>
-                <button
-                  type="button"
-                  onClick={handleTryDemo}
-                  className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] shadow-2xs transition-colors hover:border-[var(--cwk-border-strong)]"
+                <Link
+                  to="/verify"
+                  className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] shadow-2xs transition-colors hover:border-[var(--cwk-border-strong)]"
                 >
-                  Preview Your Certificate
-                </button>
+                  Verify a Certificate
+                </Link>
               </div>
 
               <p className="font-mono text-xs leading-[18px] text-[var(--cwk-subtle)]">
@@ -153,10 +145,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div id="certificate-preview" className="lg:col-span-6">
-              <CertificateHeroPreview
-                recipientName={previewName}
-                onChangeRecipientName={setPreviewName}
-              />
+              <CertificateHeroPreview />
             </div>
           </section>
 
