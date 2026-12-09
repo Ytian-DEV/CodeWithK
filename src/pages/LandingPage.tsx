@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CertificateHeroPreview } from '@/components/landing/CertificateHeroPreview';
+import { LightRibbonCanvas } from '@/components/ui/LightRibbonCanvas';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -94,8 +95,7 @@ export const LandingPage: React.FC = () => {
       >
         <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-72 opacity-80" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="cwk-light-stream-primary absolute -inset-y-1/2 left-[-25%] w-[68%]" />
-          <div className="cwk-light-stream-secondary absolute -inset-y-1/2 right-[-25%] w-[62%]" />
+          <LightRibbonCanvas intensity={0.92} />
         </div>
         <div
           aria-hidden="true"

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
+import { LightRibbonCanvas } from '@/components/ui/LightRibbonCanvas';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { sfx } from '@/lib/sfx';
@@ -134,7 +135,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         {/* Left Sense-Inspired Pastel Editorial Showcase */}
         <aside className="cwk-ambient-canvas relative flex flex-col justify-between overflow-hidden border-b border-[var(--cwk-border)] p-6 sm:p-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-11">
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-            <div className="cwk-light-stream-primary absolute -inset-y-1/2 left-[-25%] w-[72%] opacity-80" />
+            <LightRibbonCanvas intensity={0.78} />
           </div>
           <div className="relative z-10 flex items-center justify-between gap-4">
             <Link to="/" className="inline-flex items-center">
