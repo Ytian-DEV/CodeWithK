@@ -210,6 +210,39 @@
   box-shadow: var(--cwk-card-shadow);
 }
 
+.cwk-dot-grid {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 35%, transparent 100%);
+}
+[data-theme="dark"] .cwk-dot-grid {
+  background-image: radial-gradient(rgba(248, 247, 250, 0.09) 1px, transparent 1px);
+}
+
+.cwk-sense-orb {
+  background:
+    radial-gradient(38% 38% at 32% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(65% 65% at 72% 74%, #E86A33 0%, rgba(232, 106, 51, 0) 72%),
+    radial-gradient(80% 80% at 30% 72%, #F49BB8 0%, rgba(244, 155, 184, 0) 70%),
+    linear-gradient(145deg, #FCE3D2 0%, #F7A88C 52%, #E86A33 100%);
+  box-shadow:
+    0 12px 26px -6px rgba(232, 106, 51, 0.36),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+[data-theme="dark"] .cwk-sense-orb {
+  box-shadow:
+    0 12px 28px -6px rgba(244, 132, 82, 0.32),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.cwk-pastel-tile-border {
+  border: 3px solid rgba(255, 255, 255, 0.82);
+}
+[data-theme="dark"] .cwk-pastel-tile-border {
+  border: 1px solid var(--cwk-border);
+}
+
 /* Soft Watercolor Pastel Card Headers (Light default + Dark adaptation) */
 .cwk-art-peach {
   background:

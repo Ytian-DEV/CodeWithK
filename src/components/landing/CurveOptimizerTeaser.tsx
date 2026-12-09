@@ -102,27 +102,34 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
     setX0(nextX);
   };
 
-  const sliderPct = ((x0 - -5.5) / 11) * 100;
+  const sliderPct = Math.max(0, Math.min(100, ((x0 - -5.5) / 11) * 100));
 
   return (
-    <div className="flex flex-col gap-4 rounded-[24px] border border-[#2B2838] bg-[#141219] p-6 text-[#F8F7FA] shadow-xl">
+    <div className="cwk-card-elevated relative flex flex-col gap-4 overflow-hidden rounded-[28px] p-5 text-[var(--cwk-ink)] sm:p-6">
+      <div
+        aria-hidden="true"
+        className="cwk-art-peach pointer-events-none absolute -right-16 -top-16 h-40 w-56 rounded-full opacity-45 blur-2xl"
+      />
+
       {/* Block 1: Header */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-semibold leading-[18px] text-[#F8F7FA]">
-          scipy.optimize.minimize — BFGS
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
+          <span className="cwk-sense-orb h-3 w-3 shrink-0 rounded-full" aria-hidden="true" />
+          <span>scipy.optimize.minimize — BFGS</span>
         </span>
-        <span className="rounded-full border border-[#22202B] bg-[#191720] px-2.5 py-1 font-mono text-[11px] text-[#9B96A8]">
+        <span className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-3 py-1 font-mono text-[11px] text-[var(--cwk-muted)]">
           Live Math &bull; Interactive
         </span>
       </div>
 
       {/* Block 2: Minimal Plot Canvas */}
-      <div className="h-[192px] w-full overflow-hidden rounded-[10px] border border-[#22202B] bg-[#0B0A0F]">
+      <div className="relative z-10 h-[200px] w-full overflow-hidden rounded-[20px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)]">
+        <div className="cwk-dot-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
           onClick={handleSvgClick}
-          className="h-full w-full cursor-crosshair"
+          className="relative z-10 h-full w-full cursor-crosshair"
           role="img"
           aria-label="Interactive SciPy objective curve and BFGS descent trail"
         >
@@ -131,7 +138,7 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
             x2={SVG_W - PAD_X}
             y1={toSvgY(0)}
             y2={toSvgY(0)}
-            stroke="#1A1822"
+            stroke="var(--cwk-border)"
             strokeWidth="1"
           />
           <line
@@ -139,40 +146,59 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
             x2={toSvgX(0)}
             y1={PAD_Y}
             y2={SVG_H - PAD_Y}
-            stroke="#1A1822"
+            stroke="var(--cwk-border)"
             strokeWidth="1"
           />
 
-          <path d={curvePath} fill="none" stroke="#E6E2EA" strokeWidth="2" strokeLinecap="round" />
+          <path
+            d={curvePath}
+            fill="none"
+            stroke="var(--cwk-ink)"
+            strokeOpacity="0.82"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
           <path
             d={trailPath}
             fill="none"
-            stroke="#F48452"
-            strokeDasharray="3 3"
-            strokeWidth="2"
+            stroke="var(--cwk-accent)"
+            strokeDasharray="4 4"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
 
-          <circle cx={toSvgX(startPt.x)} cy={toSvgY(startPt.y)} r="3.5" fill="#8A8496" />
-          <circle cx={toSvgX(finalPt.x)} cy={toSvgY(finalPt.y)} r="5" fill="#F48452" />
+          <circle cx={toSvgX(startPt.x)} cy={toSvgY(startPt.y)} r="3.5" fill="var(--cwk-subtle)" />
+          <circle
+            cx={toSvgX(finalPt.x)}
+            cy={toSvgY(finalPt.y)}
+            r="10"
+            fill="var(--cwk-accent)"
+            fillOpacity="0.2"
+          />
+          <circle cx={toSvgX(finalPt.x)} cy={toSvgY(finalPt.y)} r="5" fill="var(--cwk-accent)" />
         </svg>
       </div>
 
-      {/* Block 3: Inline Slider Bar */}
-      <div className="flex items-center gap-4 rounded-[8px] border border-[#22202B] bg-[#191720] px-4 py-2">
+      {/* Block 3: Inline Slider Pill Bar */}
+      <div className="relative z-10 flex items-center gap-4 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-4 py-2.5">
         <label
           htmlFor="teaser-x0-slider"
-          className="font-mono text-xs leading-[18px] text-[#9B96A8] whitespace-nowrap"
+          className="font-mono text-xs leading-[18px] text-[var(--cwk-muted)] whitespace-nowrap"
         >
           x0 = {x0.toFixed(1)}
         </label>
         <div className="relative flex flex-1 items-center">
-          <div className="h-1 w-full overflow-hidden rounded-full bg-[#09080C]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--cwk-elevated)]">
             <div
-              className="h-full rounded-full bg-[#F48452]"
-              style={{ width: `${Math.max(0, Math.min(100, sliderPct))}%` }}
+              className="h-full rounded-full bg-[var(--cwk-accent)]"
+              style={{ width: `${sliderPct}%` }}
             />
           </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute h-4 w-4 rounded-full border-2 border-[var(--cwk-surface)] bg-[var(--cwk-accent)] shadow-sm"
+            style={{ left: `calc(${sliderPct}% - 8px)` }}
+          />
           <input
             id="teaser-x0-slider"
             type="range"
@@ -185,13 +211,13 @@ export const CurveOptimizerTeaser: React.FC<CurveOptimizerTeaserProps> = ({
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
         </div>
-        <span className="font-mono text-xs leading-[18px] text-[#F48452] whitespace-nowrap">
+        <span className="font-mono text-xs font-semibold leading-[18px] text-[var(--cwk-accent-ink)] whitespace-nowrap">
           steps: {trail.length - 1} &nbsp;|&nbsp; x*: {finalPt.x.toFixed(3)}
         </span>
       </div>
 
       {/* Block 4: 2-Line Code Snippet */}
-      <pre className="overflow-x-auto rounded-[8px] border border-[#22202B] bg-[#0B0A0F] px-4 py-3 font-mono text-xs leading-[18px] text-[#9B96A8]">
+      <pre className="relative z-10 overflow-x-auto rounded-[16px] border border-[#2B2838] bg-[var(--cwk-code-bg)] px-4 py-3 font-mono text-xs leading-5 text-[#D4CFE0]">
         {`from scipy.optimize import minimize\nres = minimize(lambda x: x**2 + 10*np.sin(x), x0=${x0.toFixed(1)}, method='BFGS')`}
       </pre>
     </div>
