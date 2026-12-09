@@ -67,30 +67,31 @@ void main() {
   float veilB = exp(-dB / (waveWidth * 1.55));
 
   float core = exp(-dG / (fold * 0.36)) * (0.72 + 0.28 * pulse);
-  float crest = exp(-dG / 0.014) * (0.65 + 0.35 * pulse);
+  float crestWidth = mix(0.016, 0.036, u_isDark);
+  float crest = exp(-dG / crestWidth) * (0.65 + 0.35 * pulse);
 
   // Smooth horizontal & vertical edge fade so canvas boundaries never clip harshly
   float edgeFadeX = smoothstep(0.0, 0.12, uv.x) * smoothstep(1.0, 0.88, uv.x);
   float edgeFadeY = smoothstep(0.0, 0.14, uv.y) * smoothstep(1.0, 0.86, uv.y);
   float mask = edgeFadeX * edgeFadeY;
 
-  // Light Mode: warm sunset-orange, peach-amber, coral-rose & lavender-sky dispersion
+  // Light Mode: rich warm sunset-orange, peach-amber, coral-rose & soft-indigo dispersion
   vec3 lightBand =
-    vec3(0.933, 0.424, 0.188) * veilR * 0.92 +
-    vec3(1.000, 0.667, 0.361) * veilG * 0.74 +
-    vec3(0.941, 0.455, 0.643) * veilB * 0.66 +
-    vec3(0.604, 0.545, 0.965) * veilB * (0.38 * (1.0 - pulse));
-  vec3 lightCore = vec3(1.0, 0.94, 0.86) * crest * 0.62;
-  vec3 lightCol = lightBand + lightCore;
+    vec3(0.910, 0.370, 0.140) * veilR * 1.05 +
+    vec3(0.970, 0.560, 0.240) * veilG * 0.85 +
+    vec3(0.890, 0.360, 0.580) * veilB * 0.78 +
+    vec3(0.490, 0.440, 0.930) * veilB * (0.48 * (1.0 - pulse));
+  vec3 lightCore = vec3(0.96, 0.48, 0.22) * crest * 0.72;
+  vec3 lightCol = clamp(lightBand + lightCore, 0.0, 1.0);
 
-  // Dark Mode: Wayglim Sunset Valley / Prism dispersion
+  // Dark Mode: calmer, atmospheric Wayglim Sunset Valley dispersion
   vec3 darkBand =
-    vec3(1.000, 0.604, 0.353) * veilR * 0.95 +
-    vec3(0.957, 0.416, 0.608) * veilG * 0.72 +
-    vec3(0.490, 0.827, 0.988) * veilB * 0.58 +
-    vec3(0.655, 0.545, 0.980) * veilB * (0.45 * (1.0 - pulse));
-  vec3 darkCore = vec3(1.0, 0.96, 0.90) * crest * 0.85;
-  vec3 darkCol = darkBand + darkCore;
+    vec3(1.000, 0.604, 0.353) * veilR * 0.72 +
+    vec3(0.957, 0.416, 0.608) * veilG * 0.54 +
+    vec3(0.490, 0.827, 0.988) * veilB * 0.42 +
+    vec3(0.655, 0.545, 0.980) * veilB * (0.34 * (1.0 - pulse));
+  vec3 darkCore = vec3(1.0, 0.96, 0.90) * crest * 0.22;
+  vec3 darkCol = clamp(darkBand + darkCore, 0.0, 1.0);
 
   vec3 col = mix(lightCol, darkCol, u_isDark);
 
@@ -99,11 +100,11 @@ void main() {
   vec2 drift = vec2(cos(t * 0.25), sin(t * 0.25)) * 18.0;
   float n = hash21(floor(grainUv + drift));
   float sparkle = smoothstep(0.93, 0.998, n) * pow(clamp(core + crest * 0.5, 0.0, 1.0), 2.1);
-  vec3 sparkleTint = mix(vec3(1.0, 0.55, 0.30), vec3(1.0, 0.95, 0.88), u_isDark);
-  col += sparkleTint * sparkle * 0.55;
+  vec3 sparkleTint = mix(vec3(0.92, 0.38, 0.14), vec3(1.0, 0.95, 0.88), u_isDark);
+  col += sparkleTint * sparkle * mix(0.75, 0.38, u_isDark);
 
-  float baseAlpha = clamp((veilG * 0.42 + core * 0.36 + crest * 0.28 + sparkle * 0.25) * mask, 0.0, 1.0);
-  float alpha = clamp(baseAlpha * mix(0.68, 0.82, u_isDark) * u_intensity, 0.0, 0.88);
+  float baseAlpha = clamp((veilG * 0.44 + core * 0.38 + crest * 0.26 + sparkle * 0.26) * mask, 0.0, 1.0);
+  float alpha = clamp(baseAlpha * mix(0.86, 0.42, u_isDark) * u_intensity, 0.0, 0.9);
 
   // Output premultiplied RGBA for clean blending over light & dark canvases
   gl_FragColor = vec4(col * alpha, alpha);
@@ -136,14 +137,14 @@ function render2DFallback(
   const t = timeSec * 0.34;
   const bands = isDark
     ? [
-        { offset: 0.16, color: 'rgba(255, 154, 90, 0.26)', blur: 34, lineWidth: 28 },
-        { offset: 0.0, color: 'rgba(244, 106, 155, 0.20)', blur: 22, lineWidth: 16 },
-        { offset: -0.18, color: 'rgba(125, 211, 252, 0.16)', blur: 26, lineWidth: 18 },
+        { offset: 0.16, color: 'rgba(255, 154, 90, 0.15)', blur: 34, lineWidth: 28 },
+        { offset: 0.0, color: 'rgba(244, 106, 155, 0.12)', blur: 22, lineWidth: 16 },
+        { offset: -0.18, color: 'rgba(125, 211, 252, 0.10)', blur: 26, lineWidth: 18 },
       ]
     : [
-        { offset: 0.16, color: 'rgba(232, 106, 51, 0.24)', blur: 32, lineWidth: 30 },
-        { offset: 0.0, color: 'rgba(255, 170, 92, 0.22)', blur: 20, lineWidth: 18 },
-        { offset: -0.18, color: 'rgba(154, 139, 246, 0.16)', blur: 26, lineWidth: 20 },
+        { offset: 0.16, color: 'rgba(232, 106, 51, 0.36)', blur: 32, lineWidth: 30 },
+        { offset: 0.0, color: 'rgba(255, 170, 92, 0.30)', blur: 20, lineWidth: 18 },
+        { offset: -0.18, color: 'rgba(154, 139, 246, 0.24)', blur: 26, lineWidth: 20 },
       ];
 
   ctx.save();
