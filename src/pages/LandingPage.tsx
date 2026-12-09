@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CertificateHeroPreview } from '@/components/landing/CertificateHeroPreview';
-import { LightRibbonCanvas } from '@/components/ui/LightRibbonCanvas';
+import WayglimBackground from '@/components/WayglimBackground';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -87,34 +87,23 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Full-Viewport Luminous Glass Stage */}
+      {/* Full-Viewport Wayglim Stage */}
       <main
         id="main-content"
         style={{ boxShadow: 'var(--cwk-card-shadow)' }}
-        className="relative mx-2.5 mb-3 flex flex-1 flex-col justify-center overflow-hidden rounded-[32px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] backdrop-blur-xl sm:mx-5 sm:mb-5"
+        className="relative isolate mx-2.5 mb-3 flex flex-1 flex-col justify-center overflow-hidden rounded-[32px] border border-[var(--cwk-border)] sm:mx-5 sm:mb-5"
       >
-        <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-72 opacity-80" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <LightRibbonCanvas intensity={0.92} />
-        </div>
-        <div
-          aria-hidden="true"
-          className="cwk-art-peach pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="cwk-art-lavender pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full opacity-30 blur-3xl"
-        />
+        <WayglimBackground />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col gap-12 px-6 py-10 sm:px-10 lg:py-14">
           {/* Hero Section */}
           <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col items-start gap-6 lg:col-span-6">
-              <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.028em] text-[var(--cwk-ink)] sm:text-[54px]">
+              <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.028em] text-[#FAF8F5] sm:text-[54px]">
                 Learn to think in code—not just prompt it.
               </h1>
 
-              <p className="max-w-xl text-base leading-[26px] text-[var(--cwk-muted)]">
+              <p className="max-w-xl text-base leading-[26px] text-[#DFD5D9]">
                 Master SciPy, Python, and core CS algorithms with 60fps visualizers, real
                 in-browser Pyodide execution, and active-recall drills.
               </p>
@@ -122,13 +111,13 @@ export const LandingPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to={isAuthenticated ? '/hub' : '/signup'}
-                  className="rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_12px_26px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95"
+                  className="rounded-full bg-[var(--cwk-accent)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[#FFFFFF] shadow-[0_12px_26px_-6px_rgba(232,106,51,0.45)] transition-all hover:brightness-95"
                 >
                   {isAuthenticated ? 'Open Dashboard →' : 'Start Learning Free →'}
                 </Link>
                 <Link
                   to="/verify"
-                  className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-6 py-3 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] shadow-2xs transition-colors hover:border-[var(--cwk-border-strong)]"
+                  className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-[13px] font-semibold leading-[18px] text-[#FAF8F5] backdrop-blur-md transition-colors hover:bg-white/18"
                 >
                   Verify a Certificate
                 </Link>
