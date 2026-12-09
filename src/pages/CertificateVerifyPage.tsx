@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Search, ShieldAlert } from 'lucide-react';
+import WayglimBackground from '@/components/WayglimBackground';
 import { AchievementMedal } from '@/components/ui/AchievementMedal';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -246,7 +247,7 @@ export const CertificateVerifyPage: React.FC = () => {
             <ThemeToggle className="h-9 w-9 rounded-full bg-[var(--cwk-surface)] shadow-2xs" />
             <Link
               to={isAuthenticated ? '/hub' : '/signup'}
-              className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
+              className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95"
             >
               {isAuthenticated ? 'Open Dashboard' : 'Start Learning Free'}
             </Link>
@@ -254,13 +255,14 @@ export const CertificateVerifyPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Full-Viewport Rounded Off-White Stage */}
+      {/* Full-Viewport Wayglim Stage */}
       <main
         id="main-content"
         style={{ boxShadow: 'var(--cwk-card-shadow)' }}
-        className="mx-2.5 mb-3 flex flex-1 flex-col rounded-[28px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] text-[var(--cwk-ink)] backdrop-blur-md sm:mx-4 sm:mb-4 print:m-0 print:rounded-none print:border-0 print:bg-white print:text-[#14101A]"
+        className="relative isolate mx-2.5 mb-3 flex flex-1 flex-col overflow-hidden rounded-[32px] border border-[var(--cwk-border)] text-[var(--cwk-ink)] sm:mx-5 sm:mb-5 print:m-0 print:overflow-visible print:rounded-none print:border-0 print:bg-white print:text-[#14101A]"
       >
-        <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:p-0">
+        <WayglimBackground variant={theme} className="no-print" />
+        <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:p-0">
           {loading ? (
             <div className="space-y-4 py-6">
               <Skeleton className="h-12 w-full rounded-[12px]" />
@@ -270,46 +272,49 @@ export const CertificateVerifyPage: React.FC = () => {
               </div>
             </div>
           ) : !code ? (
-            <div className="mx-auto my-auto flex w-full max-w-lg flex-col gap-5 rounded-[16px] border border-[#E6E2EA] bg-white p-8 text-center">
-              <h1 className="font-display text-2xl font-bold text-[#14101A]">
+            <div className="cwk-refracted-glass mx-auto my-auto flex w-full max-w-lg flex-col gap-5 rounded-[28px] p-8 text-center sm:p-10">
+              <div className="cwk-sense-orb mx-auto h-11 w-11 rounded-full" aria-hidden="true" />
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--cwk-ink)] sm:text-[28px]">
                 Verify a CodeWithK Certificate
               </h1>
-              <p className="text-sm leading-[22px] text-[#5D5768]">
+              <p className="text-sm leading-[22px] text-[var(--cwk-muted)]">
                 Enter an issued credential ID (for example{' '}
-                <code className="rounded bg-[#F3F1F5] px-1.5 py-0.5 font-mono text-xs text-[#14101A]">
+                <code className="rounded-md border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/80 px-1.5 py-0.5 font-mono text-xs text-[var(--cwk-accent-ink)]">
                   CWK-SCIPY-XXXXXX
                 </code>
                 ) to verify authenticity.
               </p>
               <form onSubmit={handleLookup} className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8496]" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cwk-subtle)]" />
                   <input
                     type="text"
                     value={lookupInput}
                     onChange={(e) => setLookupInput(e.target.value)}
                     placeholder="Enter verification code..."
                     aria-label="Certificate verification code"
-                    className="w-full rounded-[10px] border border-[#E6E2EA] bg-[#FAF9FB] py-2.5 pl-10 pr-3 font-mono text-sm text-[#14101A] placeholder:text-[#8A8496] focus:border-[#14101A] focus:outline-none"
+                    className="w-full rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/90 py-2.5 pl-10 pr-4 font-mono text-sm text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] transition-all focus:border-[var(--cwk-accent)] focus:bg-[var(--cwk-surface)] focus:ring-4 focus:ring-[var(--cwk-accent)]/12 focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-[10px] bg-[#14101A] px-5 py-2.5 text-[13px] font-semibold text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
+                  className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-6 py-2.5 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-[0_10px_24px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95 active:scale-[0.99]"
                 >
                   Verify Code
                 </button>
               </form>
             </div>
           ) : !cert ? (
-            <div className="mx-auto my-auto flex w-full max-w-lg flex-col gap-5 rounded-[16px] border border-[#E6E2EA] bg-white p-8 text-center">
+            <div className="cwk-refracted-glass mx-auto my-auto flex w-full max-w-lg flex-col gap-5 rounded-[28px] p-8 text-center sm:p-10">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FECDD3] bg-[#FFF1F2] text-[#E11D48]">
                 <ShieldAlert className="h-6 w-6" />
               </div>
-              <h1 className="font-display text-2xl font-bold">Certificate Not Found</h1>
-              <p className="text-sm text-[#5D5768]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--cwk-ink)]">
+                Certificate Not Found
+              </h1>
+              <p className="text-sm text-[var(--cwk-muted)]">
                 No verified CodeWithK credential matched code{' '}
-                <code className="rounded bg-[#F3F1F5] px-1.5 py-0.5 font-mono text-xs text-[#14101A]">
+                <code className="rounded-md border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/80 px-1.5 py-0.5 font-mono text-xs text-[var(--cwk-accent-ink)]">
                   {code}
                 </code>
                 .
@@ -321,11 +326,11 @@ export const CertificateVerifyPage: React.FC = () => {
                   onChange={(e) => setLookupInput(e.target.value)}
                   placeholder="Try another credential ID..."
                   aria-label="Certificate verification code"
-                  className="flex-1 rounded-[10px] border border-[#E6E2EA] bg-[#FAF9FB] px-3.5 py-2 font-mono text-sm text-[#14101A] focus:border-[#14101A] focus:outline-none"
+                  className="flex-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/90 px-4 py-2.5 font-mono text-sm text-[var(--cwk-ink)] placeholder:text-[var(--cwk-subtle)] transition-all focus:border-[var(--cwk-accent)] focus:bg-[var(--cwk-surface)] focus:ring-4 focus:ring-[var(--cwk-accent)]/12 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-[10px] bg-[#14101A] px-5 py-2 text-[13px] font-semibold text-[#F8F7FA] hover:bg-[#221D2B]"
+                  className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-6 py-2.5 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-[0_10px_24px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95 active:scale-[0.99]"
                 >
                   Search
                 </button>
@@ -334,9 +339,9 @@ export const CertificateVerifyPage: React.FC = () => {
           ) : (
             <>
               {/* Verified Banner Bar */}
-              <div className="no-print flex flex-wrap items-center gap-3 rounded-[12px] border border-[#E6E2EA] bg-white px-4 py-3">
+              <div className="no-print cwk-refracted-glass flex flex-wrap items-center gap-3 rounded-[18px] px-5 py-3.5">
                 <StatPill type="live" label="Verified" />
-                <p className="text-sm leading-[22px] text-[#14101A]">
+                <p className="text-sm leading-[22px] text-[var(--cwk-ink)]">
                   Certificate {cert.verificationCode} is authentic and issued by CodeWithK.
                 </p>
               </div>
@@ -344,12 +349,12 @@ export const CertificateVerifyPage: React.FC = () => {
               {/* 2-Column Details + Compact Preview */}
               <div className="no-print flex flex-col items-start gap-5 lg:flex-row">
                 {/* Left: Credential Details */}
-                <section className="flex w-full shrink-0 flex-col gap-3 rounded-[16px] border border-[#E6E2EA] bg-white p-6 lg:w-[412px]">
-                  <h1 className="font-display text-[18px] font-bold leading-6 text-[#14101A]">
+                <section className="cwk-refracted-glass flex w-full shrink-0 flex-col gap-3 rounded-[24px] p-6 lg:w-[412px]">
+                  <h1 className="font-display text-[18px] font-bold leading-6 text-[var(--cwk-ink)]">
                     Credential Details
                   </h1>
 
-                  <dl className="divide-y divide-[#E6E2EA]">
+                  <dl className="divide-y divide-[var(--cwk-border)]">
                     {[
                       { label: 'Recipient', value: cert.recipientName },
                       { label: 'Track', value: 'Track #1: SciPy — Scientific Python Lab' },
@@ -368,10 +373,10 @@ export const CertificateVerifyPage: React.FC = () => {
                       { label: 'Code', value: cert.verificationCode },
                     ].map((row) => (
                       <div key={row.label} className="flex items-center gap-3 py-2">
-                        <dt className="w-[84px] shrink-0 text-xs font-medium leading-4 text-[#8A8496]">
+                        <dt className="w-[84px] shrink-0 text-xs font-medium leading-4 text-[var(--cwk-muted)]">
                           {row.label}
                         </dt>
-                        <dd className="min-w-0 flex-1 text-[13px] font-semibold leading-[18px] text-[#14101A]">
+                        <dd className="min-w-0 flex-1 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)]">
                           {row.value}
                         </dd>
                       </div>
@@ -380,7 +385,7 @@ export const CertificateVerifyPage: React.FC = () => {
 
                   {cert.earnedBadges && cert.earnedBadges.length > 0 && (
                     <div className="pt-1">
-                      <p className="mb-3 text-xs font-medium leading-4 text-[#8A8496]">
+                      <p className="mb-3 text-xs font-medium leading-4 text-[var(--cwk-muted)]">
                         Earned Medals
                       </p>
                       <div className="grid grid-cols-2 gap-3">
@@ -393,8 +398,8 @@ export const CertificateVerifyPage: React.FC = () => {
                 </section>
 
                 {/* Right: Compact Certificate Card + Actions */}
-                <section className="flex w-full min-w-0 flex-1 flex-col gap-4 rounded-[16px] border border-[#E6E2EA] bg-white p-6">
-                  <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#E6E2EA] bg-white sm:flex-row">
+                <section className="cwk-refracted-glass flex w-full min-w-0 flex-1 flex-col gap-4 rounded-[24px] p-6">
+                  <div className="flex flex-col overflow-hidden rounded-[14px] border border-[#E6E2EA] bg-white sm:flex-row">
                     <div className="flex w-full shrink-0 flex-col items-center justify-center gap-2 bg-[#F7F1F5] px-4 py-6 sm:min-h-[260px] sm:w-[136px]">
                       <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#14101A] bg-white">
                         <svg
@@ -441,21 +446,21 @@ export const CertificateVerifyPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => downloadDiplomaPng(cert, issuedLong)}
-                        className="cursor-pointer rounded-full bg-[#14101A] px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[#F8F7FA] transition-colors hover:bg-[#221D2B]"
+                        className="cursor-pointer rounded-full bg-[var(--cwk-ink)] px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-bg)] transition-opacity hover:opacity-90"
                       >
                         Download PNG
                       </button>
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95"
+                        className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-4 py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-on-accent)] shadow-[0_8px_20px_-6px_rgba(217,103,127,0.45)] transition-all hover:brightness-95"
                       >
                         Print / Save PDF
                       </button>
                       <button
                         type="button"
                         onClick={handleCopyShareLink}
-                        className="cursor-pointer rounded-full border border-[#E6E2EA] bg-[#FAF9FB] px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[#14101A] transition-colors hover:border-[#CFC9D6]"
+                        className="cursor-pointer rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)]/90 px-[18px] py-2.5 text-[13px] font-semibold leading-[18px] text-[var(--cwk-ink)] transition-colors hover:border-[var(--cwk-border-strong)]"
                       >
                         {copied ? 'Link Copied' : 'Copy Share Link'}
                       </button>
@@ -464,7 +469,7 @@ export const CertificateVerifyPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowFullDiploma((prev) => !prev)}
-                      className="cursor-pointer font-mono text-xs text-[#5D5768] underline decoration-[#CFC9D6] underline-offset-4 hover:text-[#14101A]"
+                      className="cursor-pointer font-mono text-xs text-[var(--cwk-muted)] underline decoration-[var(--cwk-border-strong)] underline-offset-4 hover:text-[var(--cwk-ink)]"
                     >
                       {showFullDiploma ? 'Hide full diploma' : 'Preview full printable diploma'}
                     </button>
