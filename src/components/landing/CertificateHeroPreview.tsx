@@ -4,13 +4,8 @@ import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 
 export const CertificateHeroPreview: React.FC = () => {
   return (
-    <div className="cwk-card-elevated relative flex flex-col gap-4 overflow-hidden rounded-[28px] p-5 text-[var(--cwk-ink)] sm:p-6">
-      <div
-        aria-hidden="true"
-        className="cwk-art-peach pointer-events-none absolute -right-16 -top-16 h-40 w-56 rounded-full opacity-45 blur-2xl"
-      />
-
-      {/* Block 2: Actual CodeWithK SciPy Diploma */}
+    <div className="cwk-refracted-glass relative flex flex-col gap-4 overflow-hidden rounded-[28px] p-5 text-[var(--cwk-ink)] sm:p-6">
+      {/* Actual CodeWithK SciPy Diploma */}
       <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#E6E0D8] bg-white text-[#1C1917] shadow-md">
         {/* Guilloché Rosette Watermark */}
         <svg

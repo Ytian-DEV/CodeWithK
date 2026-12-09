@@ -79,6 +79,7 @@
     --cwk-mint: #059669;
     --cwk-apricot: #D97706;
     --cwk-coral: #E11D48;
+    --cwk-rose: #C24E69;
     --cwk-track-accent: #E86A33;
     color-scheme: light;
   }
@@ -157,6 +158,7 @@
     --cwk-mint: #34D399;
     --cwk-apricot: #FBBF24;
     --cwk-coral: #FB7185;
+    --cwk-rose: #F29AB0;
     --cwk-track-accent: #F48452;
     color-scheme: dark;
   }
@@ -241,6 +243,61 @@
 }
 [data-theme="dark"] .cwk-pastel-tile-border {
   border: 1px solid var(--cwk-border);
+}
+
+/* Refracted Optical Glass (for cards floating over live Wayglim canvas) */
+.cwk-refracted-glass {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 249, 247, 0.52) 55%,
+    rgba(252, 236, 240, 0.56) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1px 1px rgba(217, 103, 127, 0.08),
+    0 12px 32px -8px rgba(45, 24, 30, 0.08),
+    0 2px 6px rgba(45, 24, 30, 0.04);
+}
+.cwk-refracted-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(255, 255, 255, 0) 48%
+  );
+}
+[data-theme="dark"] .cwk-refracted-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(32, 22, 27, 0.62) 0%,
+    rgba(20, 14, 18, 0.46) 58%,
+    rgba(42, 24, 32, 0.52) 100%
+  );
+  border: 1px solid rgba(255, 226, 234, 0.15);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 242, 0.18),
+    inset 0 -1px 0 rgba(217, 103, 127, 0.1),
+    0 16px 36px -10px rgba(0, 0, 0, 0.48);
+}
+[data-theme="dark"] .cwk-refracted-glass::before {
+  background: linear-gradient(
+    125deg,
+    rgba(255, 235, 240, 0.12) 0%,
+    rgba(255, 235, 240, 0.03) 26%,
+    rgba(255, 235, 240, 0) 50%
+  );
 }
 
 /* Soft Watercolor Pastel Card Headers (Light default + Dark adaptation) */

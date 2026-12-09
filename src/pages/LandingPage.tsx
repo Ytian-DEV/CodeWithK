@@ -133,12 +133,12 @@ export const LandingPage: React.FC = () => {
             </div>
           </section>
 
-          {/* Sense-Inspired 4-Card Pastel Bento */}
+          {/* Refracted Glass 4-Card Bento */}
           <section
             id="features"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <article className="cwk-art-peach cwk-pastel-tile-border relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 shadow-md transition-transform hover:-translate-y-0.5">
+            <article className="cwk-refracted-glass relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 transition-transform hover:-translate-y-0.5">
               <svg
                 viewBox="0 0 120 64"
                 fill="none"
@@ -146,13 +146,13 @@ export const LandingPage: React.FC = () => {
                 className="pointer-events-none absolute right-2 top-2 h-14 w-24 opacity-35"
               >
                 <rect x="8" y="8" width="46" height="48" rx="8" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.5" />
-                <rect x="62" y="8" width="46" height="48" rx="8" stroke="#E86A33" strokeOpacity="0.55" strokeWidth="1.5" />
+                <rect x="62" y="8" width="46" height="48" rx="8" stroke="#D9677F" strokeOpacity="0.55" strokeWidth="1.5" />
               </svg>
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
+                <span className="font-mono text-xs font-semibold text-[var(--cwk-rose)]">
                   01
                 </span>
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--cwk-surface)]/90 text-[var(--cwk-accent)] shadow-2xs">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--cwk-surface)]/85 text-[#D9677F] shadow-2xs">
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
               </div>
@@ -160,14 +160,14 @@ export const LandingPage: React.FC = () => {
                 <h2 className="font-display text-[18px] font-bold leading-[24px] text-[var(--cwk-ink)]">
                   Unified 3-Mode Workspace
                 </h2>
-                <p className="text-sm leading-[21px] text-[var(--cwk-ink)]/75">
+                <p className="text-sm leading-[21px] text-[var(--cwk-muted)]">
                   Switch between Split Studio, Guide View, and Keyboard Card Deck without losing
                   step state.
                 </p>
               </div>
             </article>
 
-            <article className="cwk-art-sage cwk-pastel-tile-border relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 shadow-md transition-transform hover:-translate-y-0.5">
+            <article className="cwk-refracted-glass relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 transition-transform hover:-translate-y-0.5">
               <svg
                 viewBox="0 0 120 64"
                 fill="none"
@@ -175,24 +175,24 @@ export const LandingPage: React.FC = () => {
                 className="pointer-events-none absolute right-2 top-2 h-14 w-24 opacity-40"
               >
                 <circle cx="88" cy="26" r="22" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
-                <circle cx="88" cy="26" r="12" stroke="#E86A33" strokeOpacity="0.5" strokeWidth="1.5" />
-                <circle cx="88" cy="26" r="3.5" fill="#E86A33" />
+                <circle cx="88" cy="26" r="12" stroke="#D9677F" strokeOpacity="0.5" strokeWidth="1.5" />
+                <circle cx="88" cy="26" r="3.5" fill="#D9677F" />
               </svg>
-              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
+              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-rose)]">
                 02
               </span>
               <div className="relative z-10 space-y-1.5">
                 <h2 className="font-display text-[18px] font-bold leading-[24px] text-[var(--cwk-ink)]">
                   Active-Recall Arcade
                 </h2>
-                <p className="text-sm leading-[21px] text-[var(--cwk-ink)]/75">
+                <p className="text-sm leading-[21px] text-[var(--cwk-muted)]">
                   Keep daily streaks, clear your Mistakes Vault, and conquer the 25-question Boss
                   Quiz.
                 </p>
               </div>
             </article>
 
-            <article className="cwk-art-sky cwk-pastel-tile-border relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 shadow-md transition-transform hover:-translate-y-0.5">
+            <article className="cwk-refracted-glass relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 transition-transform hover:-translate-y-0.5">
               <svg
                 viewBox="0 0 120 64"
                 fill="none"
@@ -200,34 +200,34 @@ export const LandingPage: React.FC = () => {
                 className="pointer-events-none absolute right-2 top-2 h-14 w-24 opacity-40"
               >
                 <line x1="50" y1="38" x2="78" y2="18" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
-                <line x1="78" y1="18" x2="104" y2="32" stroke="#E86A33" strokeOpacity="0.6" strokeWidth="1.5" />
+                <line x1="78" y1="18" x2="104" y2="32" stroke="#D9677F" strokeOpacity="0.6" strokeWidth="1.5" />
                 <circle cx="50" cy="38" r="3.5" fill="currentColor" fillOpacity="0.35" />
-                <circle cx="78" cy="18" r="4" fill="#E86A33" />
+                <circle cx="78" cy="18" r="4" fill="#D9677F" />
                 <circle cx="104" cy="32" r="3.5" fill="currentColor" fillOpacity="0.35" />
               </svg>
-              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
+              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-rose)]">
                 03
               </span>
               <div className="relative z-10 space-y-1.5">
                 <h2 className="font-display text-[18px] font-bold leading-[24px] text-[var(--cwk-ink)]">
                   Modular Multi-Track Core
                 </h2>
-                <p className="text-sm leading-[21px] text-[var(--cwk-ink)]/75">
+                <p className="text-sm leading-[21px] text-[var(--cwk-muted)]">
                   Launching with 17 SciPy sections; ready for Python Core, NumPy, Pandas, React &amp;
                   PyTorch.
                 </p>
               </div>
             </article>
 
-            <article className="cwk-art-lavender cwk-pastel-tile-border relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 shadow-md transition-transform hover:-translate-y-0.5">
-              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-accent-ink)]">
+            <article className="cwk-refracted-glass relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] p-6 transition-transform hover:-translate-y-0.5">
+              <span className="relative z-10 font-mono text-xs font-semibold text-[var(--cwk-rose)]">
                 04
               </span>
               <div className="relative z-10 space-y-1.5">
                 <h2 className="font-display text-[18px] font-bold leading-[24px] text-[var(--cwk-ink)]">
                   In-Browser Pyodide Lab
                 </h2>
-                <p className="text-sm leading-[21px] text-[var(--cwk-ink)]/75">
+                <p className="text-sm leading-[21px] text-[var(--cwk-muted)]">
                   Execute real Python, NumPy &amp; SciPy in a WebAssembly worker with 10s loop
                   protection.
                 </p>

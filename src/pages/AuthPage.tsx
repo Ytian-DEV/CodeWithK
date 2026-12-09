@@ -156,10 +156,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               Build real mental models—not prompt habits.
             </h1>
 
-            {/* Sense-Inspired Pastel Bento Collage */}
+            {/* Refracted Glass Showcase Collage */}
             <div className="flex flex-col gap-3.5">
-              {/* Featured Full-Width Peach Tile */}
-              <div className="cwk-art-peach cwk-pastel-tile-border relative overflow-hidden rounded-[24px] p-5 shadow-md">
+              {/* Featured Full-Width Glass Tile */}
+              <div className="cwk-refracted-glass relative overflow-hidden rounded-[24px] p-5">
                 <svg
                   viewBox="0 0 380 96"
                   fill="none"
@@ -175,14 +175,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   />
                   <path
                     d="M 130 58 T 250 38 T 360 22"
-                    stroke="#E86A33"
+                    stroke="#D9677F"
                     strokeOpacity="0.65"
                     strokeWidth="2.5"
                     strokeDasharray="4 4"
                     strokeLinecap="round"
                   />
-                  <circle cx="360" cy="22" r="5" fill="#E86A33" />
-                  <circle cx="360" cy="22" r="10" fill="#E86A33" fillOpacity="0.2" />
+                  <circle cx="360" cy="22" r="5" fill="#D9677F" />
+                  <circle cx="360" cy="22" r="10" fill="#D9677F" fillOpacity="0.2" />
                 </svg>
 
                 <div className="relative z-10 flex items-end justify-between gap-4 pt-6">
@@ -194,15 +194,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                       Real Python, NumPy &amp; SciPy in WebAssembly
                     </p>
                   </div>
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--cwk-surface)]/95 text-[var(--cwk-accent)] shadow-sm">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--cwk-surface)]/90 text-[#D9677F] shadow-sm">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
               </div>
 
-              {/* Side-by-Side Pastel Tiles */}
+              {/* Side-by-Side Glass Tiles */}
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <div className="cwk-art-sage cwk-pastel-tile-border relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[22px] p-4 shadow-sm">
+                <div className="cwk-refracted-glass relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[22px] p-4">
                   <svg
                     viewBox="0 0 120 72"
                     fill="none"
@@ -210,10 +210,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                     className="pointer-events-none absolute right-2 top-2 h-16 w-24 opacity-45"
                   >
                     <circle cx="88" cy="24" r="24" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1.5" />
-                    <circle cx="88" cy="24" r="14" stroke="#E86A33" strokeOpacity="0.5" strokeWidth="1.5" />
-                    <circle cx="88" cy="24" r="4" fill="#E86A33" />
+                    <circle cx="88" cy="24" r="14" stroke="#D9677F" strokeOpacity="0.5" strokeWidth="1.5" />
+                    <circle cx="88" cy="24" r="4" fill="#D9677F" />
                   </svg>
-                  <span className="font-mono text-[11px] font-semibold text-[var(--cwk-accent-ink)]">
+                  <span className="font-mono text-[11px] font-semibold text-[var(--cwk-rose)]">
                     02
                   </span>
                   <div className="relative z-10">
@@ -226,7 +226,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   </div>
                 </div>
 
-                <div className="cwk-art-sky cwk-pastel-tile-border relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[22px] p-4 shadow-sm">
+                <div className="cwk-refracted-glass relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[22px] p-4">
                   <svg
                     viewBox="0 0 120 72"
                     fill="none"
@@ -234,12 +234,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                     className="pointer-events-none absolute right-2 top-2 h-16 w-24 opacity-45"
                   >
                     <line x1="50" y1="42" x2="78" y2="20" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
-                    <line x1="78" y1="20" x2="104" y2="34" stroke="#E86A33" strokeOpacity="0.6" strokeWidth="1.5" />
+                    <line x1="78" y1="20" x2="104" y2="34" stroke="#D9677F" strokeOpacity="0.6" strokeWidth="1.5" />
                     <circle cx="50" cy="42" r="4" fill="currentColor" fillOpacity="0.35" />
-                    <circle cx="78" cy="20" r="4.5" fill="#E86A33" />
+                    <circle cx="78" cy="20" r="4.5" fill="#D9677F" />
                     <circle cx="104" cy="34" r="4" fill="currentColor" fillOpacity="0.35" />
                   </svg>
-                  <span className="font-mono text-[11px] font-semibold text-[var(--cwk-accent-ink)]">
+                  <span className="font-mono text-[11px] font-semibold text-[var(--cwk-rose)]">
                     03
                   </span>
                   <div className="relative z-10">
