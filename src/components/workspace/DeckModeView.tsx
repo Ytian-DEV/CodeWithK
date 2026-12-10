@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { checkTraceAnswer, evaluateFillBlanks } from '@/engine/challengeEvaluator';
 import type { ChallengeSpec, LessonChapter } from '@/engine/types';
 import { sfx } from '@/lib/sfx';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -21,6 +22,9 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
 
   const [cardIdx, setCardIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [traceInput, setTraceInput] = useState('');
+  const [blankInputs, setBlankInputs] = useState<string[]>([]);
+  const [blankResults, setBlankResults] = useState<boolean[] | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [resultMsg, setResultMsg] = useState<{ passed: boolean; text: string } | null>(null);
 
@@ -31,23 +35,50 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
   useEffect(() => {
     setCardIdx(0);
     setSelectedIdx(null);
+    setTraceInput('');
+    setBlankInputs([]);
+    setBlankResults(null);
     setShowHint(false);
     setResultMsg(null);
   }, [chapter.id]);
 
   const active = challenges[cardIdx];
 
+  useEffect(() => {
+    setTraceInput('');
+    setBlankInputs((active?.blanks ?? []).map(() => ''));
+    setBlankResults(null);
+  }, [active?.id, active?.blanks]);
+
   const goCard = (nextIdx: number) => {
     if (nextIdx < 0 || nextIdx >= challenges.length) return;
     setCardIdx(nextIdx);
     setSelectedIdx(null);
+    setTraceInput('');
+    setBlankInputs((challenges[nextIdx]?.blanks ?? []).map(() => ''));
+    setBlankResults(null);
     setShowHint(false);
     setResultMsg(null);
   };
 
   const handleSubmit = async () => {
-    if (!active || active.kind !== 'mcq' || selectedIdx === null) return;
-    const passed = selectedIdx === active.correctOptionIndex;
+    if (!active) return;
+
+    let passed = false;
+    if (active.kind === 'mcq') {
+      if (selectedIdx === null) return;
+      passed = selectedIdx === active.correctOptionIndex;
+    } else if (active.kind === 'trace') {
+      if (!traceInput.trim() || !active.expectedOutputs) return;
+      passed = checkTraceAnswer(traceInput, active.expectedOutputs);
+    } else if (active.kind === 'fill-blank') {
+      if (!active.blanks || active.blanks.length === 0) return;
+      const evalRes = evaluateFillBlanks(blankInputs, active.blanks);
+      passed = evalRes.allPassed;
+      setBlankResults(evalRes.results);
+    } else {
+      return;
+    }
 
     let xpAwarded = 0;
     if (profile?.id) {
@@ -183,6 +214,67 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
               );
             })}
           </div>
+        ) : active.kind === 'trace' ? (
+          <div className="space-y-2">
+            <label
+              htmlFor={`deck-trace-${active.id}`}
+              className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]"
+            >
+              Predict Printed STDOUT
+            </label>
+            <textarea
+              id={`deck-trace-${active.id}`}
+              rows={2}
+              value={traceInput}
+              spellCheck={false}
+              onChange={(e) => {
+                setTraceInput(e.target.value);
+                setResultMsg(null);
+              }}
+              placeholder={active.tracePlaceholder ?? 'Type expected STDOUT…'}
+              className="w-full resize-y rounded-[10px] border border-[#2B2838] bg-[#0B0A0F] p-3 font-mono text-xs leading-5 text-[#F8F7FA] placeholder:text-[#676275] focus:border-[var(--cwk-accent)] focus:outline-none"
+            />
+          </div>
+        ) : active.kind === 'fill-blank' && active.codeTemplate && active.blanks ? (
+          <div className="overflow-x-auto rounded-[10px] border border-[#2B2838] bg-[#0B0A0F] p-4 font-mono text-xs leading-7 text-[#E6E2EA]">
+            <pre className="whitespace-pre-wrap font-mono">
+              {active.codeTemplate.split(/(\{\{\d+\}\})/g).map((seg, idx) => {
+                const match = /^\{\{(\d+)\}\}$/.exec(seg);
+                if (!match) return <React.Fragment key={idx}>{seg}</React.Fragment>;
+                const slotIdx = Number(match[1]);
+                const slot = active.blanks?.[slotIdx];
+                const val = blankInputs[slotIdx] ?? '';
+                const status = blankResults ? blankResults[slotIdx] : null;
+                const stateClasses =
+                  status === true
+                    ? 'border-[#34D399] bg-[#0E261E] text-[#D1FAE5]'
+                    : status === false
+                      ? 'border-[#FB7185] bg-[#2B1712] text-[#FFE4E6]'
+                      : 'border-[#3D3442] bg-[#191520] text-[#F8F7FA] focus:border-[var(--cwk-accent)]';
+                return (
+                  <input
+                    key={idx}
+                    type="text"
+                    value={val}
+                    size={Math.max(8, slot?.placeholder?.length ?? 8, val.length + 1)}
+                    spellCheck={false}
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    placeholder={slot?.placeholder ?? '___'}
+                    aria-label={`Code blank ${slotIdx + 1}`}
+                    onChange={(e) => {
+                      const next = [...blankInputs];
+                      next[slotIdx] = e.target.value;
+                      setBlankInputs(next);
+                      setBlankResults(null);
+                      setResultMsg(null);
+                    }}
+                    className={`mx-0.5 inline-block rounded-md border px-2 py-0.5 font-mono text-xs outline-none transition-colors ${stateClasses}`}
+                  />
+                );
+              })}
+            </pre>
+          </div>
         ) : (
           <div className="rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] p-4 text-sm text-[var(--cwk-muted)]">
             This is a hands-on Pyodide coding challenge. Open Split Studio to write and verify live
@@ -237,14 +329,24 @@ export const DeckModeView: React.FC<DeckModeViewProps> = ({ chapter, onSwitchToS
             </button>
           </div>
 
-          {active.kind === 'mcq' ? (
+          {active.kind !== 'code' ? (
             <button
               type="button"
-              disabled={selectedIdx === null}
+              disabled={
+                active.kind === 'mcq'
+                  ? selectedIdx === null
+                  : active.kind === 'trace'
+                    ? !traceInput.trim()
+                    : blankInputs.every((v) => !v.trim())
+              }
               onClick={() => void handleSubmit()}
               className="cursor-pointer rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-[13px] font-semibold text-[var(--cwk-on-accent)] shadow-sm transition-all hover:brightness-95 disabled:opacity-45"
             >
-              Submit Answer →
+              {active.kind === 'trace'
+                ? 'Check Output →'
+                : active.kind === 'fill-blank'
+                  ? 'Check Blanks →'
+                  : 'Submit Answer →'}
             </button>
           ) : (
             onSwitchToSplit && (

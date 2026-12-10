@@ -15,6 +15,7 @@ import { BossQuizView } from '@/components/workspace/BossQuizView';
 import { ChallengeCard } from '@/components/workspace/ChallengeCard';
 import { DeckModeView } from '@/components/workspace/DeckModeView';
 import { ExercisesHubView } from '@/components/workspace/ExercisesHubView';
+import { FinalPracticeView } from '@/components/workspace/FinalPracticeView';
 import { MistakesVaultView } from '@/components/workspace/MistakesVaultView';
 import { PyodideEditorPane } from '@/components/workspace/PyodideEditorPane';
 import { PyodideSandboxView } from '@/components/workspace/PyodideSandboxView';
@@ -33,6 +34,7 @@ type WorkspaceTool =
   | 'lesson'
   | 'lab'
   | 'exercises'
+  | 'practice'
   | 'mistakes'
   | 'quiz'
   | 'deck'
@@ -61,6 +63,7 @@ function renderVisualizer(id: VisualizerId) {
 const TOOL_LABELS: Record<Exclude<WorkspaceTool, 'lesson'>, string> = {
   lab: 'Pyodide Lab',
   exercises: 'Exercises Hub',
+  practice: 'Final Practice',
   mistakes: 'Mistakes Vault',
   quiz: 'Boss Quiz (25Q)',
   deck: 'Flashcard Deck',
@@ -92,6 +95,7 @@ export const TrackWorkspacePage: React.FC = () => {
   const routeTool: WorkspaceTool = useMemo(() => {
     if (splat === 'lab' || location.pathname.endsWith('/lab')) return 'lab';
     if (splat === 'exercises' || location.pathname.endsWith('/exercises')) return 'exercises';
+    if (splat === 'practice' || location.pathname.endsWith('/practice')) return 'practice';
     if (splat === 'mistakes' || location.pathname.endsWith('/mistakes')) return 'mistakes';
     if (splat === 'quiz' || location.pathname.endsWith('/quiz')) return 'quiz';
     if (splat === 'deck' || location.pathname.endsWith('/deck')) return 'deck';
@@ -195,6 +199,7 @@ export const TrackWorkspacePage: React.FC = () => {
   }[] = [
     { tool: 'lab', to: '/tracks/scipy/lab', label: 'Pyodide Lab' },
     { tool: 'exercises', to: '/tracks/scipy/exercises', label: 'Exercises Hub' },
+    { tool: 'practice', to: '/tracks/scipy/practice', label: 'Final Practice' },
     {
       tool: 'mistakes',
       to: '/tracks/scipy/mistakes',
@@ -210,10 +215,12 @@ export const TrackWorkspacePage: React.FC = () => {
   const renderRailContent = () => (
     <div className="flex h-full flex-col justify-between gap-6">
       <div className="space-y-5">
-        <div className="space-y-2 rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-3.5 shadow-2xs">
+        <div className="cwk-refracted-glass space-y-2 rounded-[20px] p-3.5">
           <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-muted)]">
             <span>Track #1: SciPy</span>
-            <span className="font-semibold text-[var(--cwk-ink)]">{completedChaptersCount}/10</span>
+            <span className="font-semibold text-[var(--cwk-ink)]">
+              {completedChaptersCount}/{SCIPY_CHAPTERS.length}
+            </span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--cwk-elevated)]">
             <div
@@ -225,7 +232,7 @@ export const TrackWorkspacePage: React.FC = () => {
 
         <div className="space-y-1">
           <p className="px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--cwk-subtle)]">
-            Core Lessons (10)
+            Core Lessons ({SCIPY_CHAPTERS.length})
           </p>
           {SCIPY_CHAPTERS.map((ch) => {
             const pct = lessonProgress.find((p) => p.chapterId === ch.id)?.masteryPct ?? 0;
@@ -282,8 +289,8 @@ export const TrackWorkspacePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-3 font-mono text-[11px] text-[var(--cwk-subtle)]">
-        10 Core Chapters &bull; 17 Modules Live
+      <div className="px-3 font-mono text-[11px] whitespace-nowrap text-[var(--cwk-subtle)]">
+        {SCIPY_CHAPTERS.length} Chapters &bull; 19 Modules
       </div>
     </div>
   );
@@ -309,12 +316,20 @@ export const TrackWorkspacePage: React.FC = () => {
           Next: Ch. {String(nextChapter.order).padStart(2, '0')} {nextChapter.title} →
         </Link>
       ) : (
-        <Link
-          to="/tracks/scipy/quiz"
-          className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
-        >
-          Take 25Q Final Boss Quiz →
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/tracks/scipy/practice"
+            className="rounded-full bg-[var(--cwk-accent)] px-5 py-2 text-xs font-semibold text-[var(--cwk-on-accent)] shadow-sm hover:brightness-95"
+          >
+            Next: Final Mastery Practice →
+          </Link>
+          <Link
+            to="/tracks/scipy/quiz"
+            className="rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-surface)] px-4 py-2 text-xs font-semibold text-[var(--cwk-ink)] hover:border-[var(--cwk-border-strong)]"
+          >
+            25Q Boss Quiz
+          </Link>
+        </div>
       )}
     </div>
   );
@@ -454,12 +469,20 @@ export const TrackWorkspacePage: React.FC = () => {
           <main
             id="main-content"
             style={{ boxShadow: 'var(--cwk-card-shadow)' }}
-            className="min-h-full w-full rounded-[26px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-md sm:p-7"
+            className="relative min-h-full w-full overflow-hidden rounded-[28px] border border-[var(--cwk-border)] bg-[var(--cwk-surface-soft)] p-5 text-[var(--cwk-ink)] backdrop-blur-xl sm:p-7"
           >
+            <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-56 opacity-65" aria-hidden="true" />
+            <div
+              aria-hidden="true"
+              className="cwk-art-peach pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl"
+            />
+            <div className="relative z-10">
             {routeTool === 'lab' ? (
               <PyodideSandboxView />
             ) : routeTool === 'exercises' ? (
               <ExercisesHubView />
+            ) : routeTool === 'practice' ? (
+              <FinalPracticeView />
             ) : routeTool === 'mistakes' ? (
               <MistakesVaultView />
             ) : routeTool === 'quiz' ? (
@@ -555,6 +578,26 @@ export const TrackWorkspacePage: React.FC = () => {
                         <p className="mt-1.5 text-xs leading-relaxed text-[var(--cwk-muted)]">
                           {block.explanation}
                         </p>
+                      </section>
+                    );
+                  }
+                  if (block.type === 'code') {
+                    return (
+                      <section
+                        key={block.id}
+                        className="rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-5"
+                      >
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-accent-ink)]">
+                          {block.title}
+                        </p>
+                        <pre className="mt-2.5 overflow-x-auto rounded-[12px] border border-[#2B2838] bg-[var(--cwk-code-bg)] p-3.5 font-mono text-xs text-[#E6E2EA]">
+                          {block.code}
+                        </pre>
+                        {block.caption && (
+                          <p className="mt-2 font-mono text-[11px] text-[var(--cwk-muted)]">
+                            {block.caption}
+                          </p>
+                        )}
                       </section>
                     );
                   }
@@ -658,6 +701,26 @@ export const TrackWorkspacePage: React.FC = () => {
                           </section>
                         );
                       }
+                      if (block.type === 'code') {
+                        return (
+                          <section
+                            key={block.id}
+                            className="rounded-[18px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-4"
+                          >
+                            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--cwk-accent-ink)]">
+                              {block.title}
+                            </p>
+                            <pre className="mt-2 overflow-x-auto rounded-[12px] border border-[#2B2838] bg-[var(--cwk-code-bg)] p-3.5 font-mono text-xs text-[#E6E2EA]">
+                              {block.code}
+                            </pre>
+                            {block.caption && (
+                              <p className="mt-2 font-mono text-[11px] text-[var(--cwk-muted)]">
+                                {block.caption}
+                              </p>
+                            )}
+                          </section>
+                        );
+                      }
                       if (block.type === 'challenge') {
                         return (
                           <ChallengeCard
@@ -687,6 +750,7 @@ export const TrackWorkspacePage: React.FC = () => {
                 {chapterFooterNav}
               </div>
             )}
+            </div>
           </main>
         </div>
       </div>

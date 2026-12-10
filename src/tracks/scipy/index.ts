@@ -1,4 +1,5 @@
 import type { LessonChapter } from '@/engine/types';
+import { CHAPTER_EXTRA_EXERCISES } from './chapterPracticePack';
 import { CH01_INTRO } from './chapters/ch01-intro';
 import { CH02_GETTING_STARTED } from './chapters/ch02-getting-started';
 import { CH03_CONSTANTS } from './chapters/ch03-constants';
@@ -9,8 +10,11 @@ import { CH07_SPATIAL_DATA } from './chapters/ch07-spatial-data';
 import { CH08_MATLAB_ARRAYS } from './chapters/ch08-matlab-arrays';
 import { CH09_INTERPOLATION } from './chapters/ch09-interpolation';
 import { CH10_SIGNIFICANCE_TESTS } from './chapters/ch10-significance-tests';
+import { CH11_USER_GUIDE } from './chapters/ch11-user-guide';
 
-export const SCIPY_CHAPTER_CONTENT: LessonChapter[] = [
+export { FINAL_CAPSTONE_EXERCISES, type CapstoneExercise } from './finalCapstoneExercises';
+
+const BASE_CHAPTERS: LessonChapter[] = [
   CH01_INTRO,
   CH02_GETTING_STARTED,
   CH03_CONSTANTS,
@@ -21,6 +25,14 @@ export const SCIPY_CHAPTER_CONTENT: LessonChapter[] = [
   CH08_MATLAB_ARRAYS,
   CH09_INTERPOLATION,
   CH10_SIGNIFICANCE_TESTS,
+];
+
+export const SCIPY_CHAPTER_CONTENT: LessonChapter[] = [
+  ...BASE_CHAPTERS.map((chapter) => ({
+    ...chapter,
+    blocks: [...chapter.blocks, ...(CHAPTER_EXTRA_EXERCISES[chapter.id] ?? [])],
+  })),
+  CH11_USER_GUIDE,
 ];
 
 export function getSciPyChapter(chapterIdOrSlug?: string): LessonChapter {

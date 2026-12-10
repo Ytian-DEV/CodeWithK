@@ -230,7 +230,7 @@ export const SpatialGeometryVisualizer: React.FC = () => {
                   y={toSvgY(pt.y) - 6}
                   fill="#9B96A8"
                   fontSize="10"
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="Fira Code, monospace"
                 >
                   P{idx}
                 </text>

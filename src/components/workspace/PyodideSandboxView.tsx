@@ -62,21 +62,25 @@ export const PyodideSandboxView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-1">
-          {SANDBOX_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => setPresetId(preset.id)}
-              className={`cursor-pointer rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors ${
-                presetId === preset.id
-                  ? 'bg-[var(--cwk-ink)] text-[var(--cwk-bg)]'
-                  : 'text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-1 shadow-2xs">
+          {SANDBOX_PRESETS.map((preset) => {
+            const active = presetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setPresetId(preset.id)}
+                style={active ? { boxShadow: 'var(--cwk-pill-active-shadow)' } : undefined}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs transition-all ${
+                  active
+                    ? 'bg-[var(--cwk-pill-active-bg)] font-semibold text-[var(--cwk-pill-active-ink)]'
+                    : 'font-medium text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

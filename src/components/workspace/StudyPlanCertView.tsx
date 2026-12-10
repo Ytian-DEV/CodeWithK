@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { StatPill } from '@/components/ui/StatPill';
+import { SCIPY_CHAPTERS } from '@/engine/trackRegistry';
 import type { StudyPaceMode } from '@/lib/dataRepo';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProgressStore } from '@/store/useProgressStore';
@@ -22,7 +23,9 @@ const PLAN_ITEMS = [
   { day: 8, title: 'Ch. 08 MATLAB .mat Array Round-Trip', to: '/tracks/scipy/lesson/scipy-08' },
   { day: 9, title: 'Ch. 09 Interpolation & Cubic Splines', to: '/tracks/scipy/lesson/scipy-09' },
   { day: 10, title: 'Ch. 10 Significance Tests & p-Values', to: '/tracks/scipy/lesson/scipy-10' },
-  { day: 11, title: 'Mistakes Vault Cleanup & Timed Boss Quiz (25Q)', to: '/tracks/scipy/quiz' },
+  { day: 11, title: 'Ch. 11 SciPy User Guide (Special, Integrate, LinAlg & FFT)', to: '/tracks/scipy/lesson/scipy-11' },
+  { day: 12, title: 'Final Mastery Practice (Trace, Fill-Blank & Coding)', to: '/tracks/scipy/practice' },
+  { day: 13, title: 'Mistakes Vault Cleanup & Timed Boss Quiz (25Q)', to: '/tracks/scipy/quiz' },
 ];
 
 export const StudyPlanCertView: React.FC = () => {
@@ -77,7 +80,10 @@ export const StudyPlanCertView: React.FC = () => {
               {cert ? `Diploma Ready • ${cert.verificationCode}` : 'Earn Your SciPy Diploma'}
             </h2>
             <p className="text-xs text-[var(--cwk-ink)]/80">
-              Chapters completed: <strong className="text-[var(--cwk-ink)]">{completedChapters} / 10</strong>
+              Chapters completed:{' '}
+              <strong className="text-[var(--cwk-ink)]">
+                {completedChapters} / {SCIPY_CHAPTERS.length}
+              </strong>
               {'  •  '}
               Best Boss Quiz:{' '}
               <strong className="text-[var(--cwk-ink)]">

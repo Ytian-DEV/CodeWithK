@@ -100,13 +100,13 @@ export const ProfilePage: React.FC = () => {
           {/* Student Identity */}
           <form
             onSubmit={handleSaveName}
-            className="flex flex-col justify-between gap-4 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 lg:col-span-6"
+            className="cwk-refracted-glass flex flex-col justify-between gap-4 rounded-[26px] p-6 lg:col-span-6"
           >
             <div className="space-y-4">
               <div>
                 <h2 className="font-display text-[18px] font-bold leading-6">Student Identity</h2>
                 <p className="mt-1 text-xs text-[var(--cwk-muted)]">
-                  Displayed on your Course Hub and printed on earned diplomas.
+                  Displayed on your Dashboard and printed on earned diplomas.
                 </p>
               </div>
 
@@ -122,7 +122,7 @@ export const ProfilePage: React.FC = () => {
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-[8px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)] px-3 py-2 text-sm text-[var(--cwk-ink)] focus:border-[var(--cwk-pink)] focus:outline-none"
+                  className="w-full rounded-2xl border border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 px-4 py-2.5 text-sm text-[var(--cwk-ink)] transition-all focus:border-[var(--cwk-accent)] focus:bg-[var(--cwk-surface)] focus:ring-4 focus:ring-[var(--cwk-accent)]/12 focus:outline-none"
                 />
                 {nameError && <p className="mt-1.5 text-xs text-[var(--cwk-coral)]">{nameError}</p>}
               </div>
@@ -142,11 +142,11 @@ export const ProfilePage: React.FC = () => {
           </form>
 
           {/* Workspace Theme */}
-          <div className="flex flex-col justify-between gap-4 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 lg:col-span-6">
+          <div className="cwk-refracted-glass flex flex-col justify-between gap-4 rounded-[26px] p-6 lg:col-span-6">
             <div>
               <h2 className="font-display text-[18px] font-bold leading-6">Workspace Theme</h2>
               <p className="mt-1 text-xs text-[var(--cwk-muted)]">
-                Choose how the inner rounded stage renders inside the Velvet Obsidian frame.
+                Switch cleanly between Rose Daylight and Velvet Rose across your studio.
               </p>
             </div>
 
@@ -158,21 +158,21 @@ export const ProfilePage: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleThemeSelect(item.id)}
-                    className={`cursor-pointer rounded-[12px] border p-4 text-left transition-colors ${
+                    className={`cursor-pointer rounded-[20px] border p-4 text-left transition-all ${
                       selected
-                        ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink-soft)]'
-                        : 'border-[var(--cwk-border)] bg-[var(--cwk-elevated)] hover:border-[var(--cwk-border-strong)]'
+                        ? 'border-[var(--cwk-accent)] bg-[var(--cwk-accent-soft)] ring-2 ring-[var(--cwk-accent)]/20'
+                        : 'border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 hover:border-[var(--cwk-border-strong)]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[var(--cwk-ink)]">{item.name}</span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-black/15"
+                          className="h-4 w-4 rounded-full border border-black/15 shadow-2xs"
                           style={{ backgroundColor: item.previewBg }}
                         />
                         <span
-                          className="h-3.5 w-3.5 rounded-full"
+                          className="h-4 w-4 rounded-full shadow-2xs"
                           style={{ backgroundColor: item.previewAccent }}
                         />
                       </div>
@@ -188,10 +188,10 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {/* Workspace Mode & Micro-SFX */}
-        <section className="grid gap-4 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 md:grid-cols-12">
+        <section className="cwk-refracted-glass grid gap-4 rounded-[26px] p-6 md:grid-cols-12">
           <div className="space-y-3 md:col-span-7">
             <h2 className="font-display text-[18px] font-bold leading-6">Default Lesson Layout</h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--cwk-border)] bg-[var(--cwk-bg)] p-1 shadow-2xs">
               {(
                 [
                   { id: 'split', label: 'Split Studio' },
@@ -205,10 +205,10 @@ export const ProfilePage: React.FC = () => {
                     key={mode.id}
                     type="button"
                     onClick={() => handleViewSelect(mode.id)}
-                    className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                       active
-                        ? 'border-[var(--cwk-pink)] bg-[var(--cwk-pink)] text-[var(--cwk-on-pink)]'
-                        : 'border-[var(--cwk-border)] bg-[var(--cwk-elevated)] text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
+                        ? 'bg-[var(--cwk-accent)] text-[var(--cwk-on-accent)] shadow-sm'
+                        : 'text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
                     }`}
                   >
                     {mode.label}
@@ -258,7 +258,7 @@ export const ProfilePage: React.FC = () => {
 
         {/* Bookmarks & Certificates */}
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-3 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6">
+          <div className="cwk-refracted-glass space-y-3 rounded-[26px] p-6">
             <h2 className="font-display text-[18px] font-bold leading-6">Saved Bookmarks</h2>
             {bookmarks.length === 0 ? (
               <EmptyState
@@ -271,7 +271,7 @@ export const ProfilePage: React.FC = () => {
                   <Link
                     key={`${bm.chapterId}-${bm.blockId}`}
                     to={`/tracks/${bm.trackId}/lesson/${bm.chapterId}`}
-                    className="flex items-center justify-between rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] px-4 py-3 text-xs transition-colors hover:border-[var(--cwk-border-strong)]"
+                    className="flex items-center justify-between rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 px-4 py-3 text-xs transition-colors hover:border-[var(--cwk-border-strong)]"
                   >
                     <div>
                       <div className="font-semibold text-[var(--cwk-ink)]">{bm.chapterTitle}</div>
@@ -288,20 +288,20 @@ export const ProfilePage: React.FC = () => {
 
           <div
             id="certificates"
-            className="space-y-3 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6"
+            className="cwk-refracted-glass space-y-3 rounded-[26px] p-6"
           >
             <h2 className="font-display text-[18px] font-bold leading-6">Issued Certificates</h2>
             {certificates.length === 0 ? (
               <EmptyState
                 title="No certificates issued yet"
-                description="Score 80% or higher on the 10-chapter SciPy Mock Exam to unlock your printable diploma."
+                description="Score 80% or higher on the 11-chapter SciPy Mock Exam to unlock your printable diploma."
               />
             ) : (
               <div className="space-y-2">
                 {certificates.map((cert) => (
                   <div
                     key={cert.verificationCode}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] p-4"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-bg)]/85 p-4"
                   >
                     <div>
                       <div className="font-display text-sm font-bold text-[var(--cwk-ink)]">

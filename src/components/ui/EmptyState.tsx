@@ -18,17 +18,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--cwk-border-strong)] bg-[var(--cwk-surface)] px-6 py-10 text-center ${className}`}
+      className={`cwk-refracted-glass relative flex flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[24px] px-6 py-10 text-center ${className}`}
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--cwk-border)] bg-[var(--cwk-elevated)] font-mono text-xs text-[var(--cwk-pink-ink)]">
-        0
-      </div>
-      <div className="max-w-sm space-y-1">
+      <div className="cwk-dot-grid pointer-events-none absolute inset-x-0 top-0 h-32 opacity-70" aria-hidden="true" />
+      <div className="cwk-sense-orb relative z-10 h-10 w-10 rounded-full" aria-hidden="true" />
+      <div className="relative z-10 max-w-sm space-y-1">
         <h3 className="font-display text-base font-bold text-[var(--cwk-ink)]">{title}</h3>
         <p className="text-[13px] leading-relaxed text-[var(--cwk-muted)]">{description}</p>
       </div>
       {actionLabel && onAction && (
-        <Button variant="secondary" size="sm" onClick={onAction} className="mt-1">
+        <Button variant="secondary" size="sm" pill onClick={onAction} className="relative z-10 mt-1">
           {actionLabel}
         </Button>
       )}

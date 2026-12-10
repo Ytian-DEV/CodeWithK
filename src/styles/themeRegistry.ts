@@ -11,26 +11,26 @@ export interface ThemeDefinition {
 }
 
 /**
- * Extensible theme registry. Default theme is Warm Daylight (`light`),
- * with Velvet Obsidian (`dark`) toggling cleanly via semantic CSS variables.
+ * Extensible theme registry. Default theme is Rose Daylight (`light`),
+ * with Velvet Rose (`dark`) toggling cleanly via semantic CSS variables.
  */
 export const THEME_REGISTRY: ThemeDefinition[] = [
   {
     id: 'light',
-    name: 'Warm Daylight',
-    description: 'Off-white cards, soft pastel backdrops, generous curves, and warm orange accents.',
-    previewBg: '#FAF8F5',
+    name: 'Rose Daylight',
+    description: 'Blush-white cards, soft sakura backdrops, refracted glass, and rose pink accents.',
+    previewBg: '#FDF9FA',
     previewSurface: '#FFFFFF',
-    previewAccent: '#E86A33',
-    previewInk: '#1C1917',
+    previewAccent: '#D9677F',
+    previewInk: '#1D1619',
   },
   {
     id: 'dark',
-    name: 'Velvet Obsidian',
-    description: 'Deep slate studio canvas with crisp 1px hairlines and luminous warm orange glow.',
-    previewBg: '#121118',
-    previewSurface: '#1A1822',
-    previewAccent: '#F48452',
-    previewInk: '#F8F7FA',
+    name: 'Velvet Rose',
+    description: 'Deep plum-obsidian canvas with crisp 1px hairlines and luminous sakura pink glow.',
+    previewBg: '#120E13',
+    previewSurface: '#1B151D',
+    previewAccent: '#EE8BA3',
+    previewInk: '#FBF7F9',
   },
 ];

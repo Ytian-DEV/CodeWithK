@@ -189,7 +189,7 @@ export const GraphPathVisualizer: React.FC = () => {
                   textAnchor="middle"
                   fill={active ? '#F8F7FA' : '#676275'}
                   fontSize="11"
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="Fira Code, monospace"
                 >
                   {active ? edge.w : '×'}
                 </text>
@@ -231,7 +231,7 @@ export const GraphPathVisualizer: React.FC = () => {
                   textAnchor="middle"
                   fill={Number.isFinite(d) ? '#34D399' : '#FB7185'}
                   fontSize="10"
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="Fira Code, monospace"
                 >
                   {Number.isFinite(d) ? `d=${d}` : 'inf'}
                 </text>

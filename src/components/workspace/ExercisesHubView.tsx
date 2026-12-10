@@ -1,30 +1,58 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/ui/EmptyState';
+import type { ChallengeSpec } from '@/engine/types';
 import { useProgressStore } from '@/store/useProgressStore';
-import { SCIPY_CHAPTER_CONTENT } from '@/tracks/scipy';
+import { FINAL_CAPSTONE_EXERCISES, SCIPY_CHAPTER_CONTENT } from '@/tracks/scipy';
 
-type FilterMode = 'all' | 'unsolved' | 'solved' | 'code';
+type FilterMode =
+  | 'all'
+  | 'unsolved'
+  | 'solved'
+  | 'code'
+  | 'trace'
+  | 'fill-blank'
+  | 'mcq'
+  | 'capstone';
+
+const KIND_LABELS: Record<ChallengeSpec['kind'], string> = {
+  code: 'Pyodide Code',
+  trace: 'Output Tracing',
+  'fill-blank': 'Fill-in-Blank',
+  mcq: 'Concept Check',
+};
 
 export const ExercisesHubView: React.FC = () => {
   const completedChallengeIds = useProgressStore((s) => s.completedChallengeIds);
   const [filter, setFilter] = useState<FilterMode>('all');
 
-  const allExercises = useMemo(
-    () =>
-      SCIPY_CHAPTER_CONTENT.flatMap((chapter) =>
-        chapter.blocks
-          .filter((b): b is Extract<typeof b, { type: 'challenge' }> => b.type === 'challenge')
-          .map((b) => ({
-            chapterId: chapter.id,
-            chapterOrder: chapter.order,
-            chapterTitle: chapter.title,
-            challenge: b.challenge,
-            solved: completedChallengeIds.includes(b.challenge.id),
-          })),
-      ),
-    [completedChallengeIds],
-  );
+  const allExercises = useMemo(() => {
+    const chapterItems = SCIPY_CHAPTER_CONTENT.flatMap((chapter) =>
+      chapter.blocks
+        .filter((b): b is Extract<typeof b, { type: 'challenge' }> => b.type === 'challenge')
+        .map((b) => ({
+          chapterId: chapter.id,
+          labelPrefix: `CH ${String(chapter.order).padStart(2, '0')}`,
+          chapterTitle: chapter.title,
+          to: `/tracks/scipy/lesson/${chapter.id}`,
+          isCapstone: false,
+          challenge: b.challenge,
+          solved: completedChallengeIds.includes(b.challenge.id),
+        })),
+    );
+
+    const capstoneItems = FINAL_CAPSTONE_EXERCISES.map((cap, idx) => ({
+      chapterId: 'scipy-capstone',
+      labelPrefix: `FINAL ${String(idx + 1).padStart(2, '0')}`,
+      chapterTitle: 'Final Mastery Practice',
+      to: '/tracks/scipy/practice',
+      isCapstone: true,
+      challenge: cap.challenge,
+      solved: completedChallengeIds.includes(cap.challenge.id),
+    }));
+
+    return [...chapterItems, ...capstoneItems];
+  }, [completedChallengeIds]);
 
   const filtered = useMemo(
     () =>
@@ -32,6 +60,10 @@ export const ExercisesHubView: React.FC = () => {
         if (filter === 'unsolved') return !item.solved;
         if (filter === 'solved') return item.solved;
         if (filter === 'code') return item.challenge.kind === 'code';
+        if (filter === 'trace') return item.challenge.kind === 'trace';
+        if (filter === 'fill-blank') return item.challenge.kind === 'fill-blank';
+        if (filter === 'mcq') return item.challenge.kind === 'mcq';
+        if (filter === 'capstone') return item.isCapstone;
         return true;
       }),
     [allExercises, filter],
@@ -47,18 +79,22 @@ export const ExercisesHubView: React.FC = () => {
             SciPy Exercises Hub
           </h1>
           <p className="mt-1 text-sm text-[var(--cwk-muted)]">
-            {solvedTotal} of {allExercises.length} graded conceptual drills and live Pyodide coding
-            checks solved.
+            {solvedTotal} of {allExercises.length} programming labs, output-tracing drills,
+            fill-in-the-blank templates, and concept checks solved.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 rounded-[10px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-1">
+        <div className="flex flex-wrap gap-1 rounded-[12px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-1">
           {(
             [
               { id: 'all', label: 'All' },
               { id: 'unsolved', label: 'Unsolved' },
               { id: 'solved', label: 'Solved' },
-              { id: 'code', label: 'Pyodide Code' },
+              { id: 'code', label: 'Programming' },
+              { id: 'trace', label: 'Output Tracing' },
+              { id: 'fill-blank', label: 'Fill-in-Blank' },
+              { id: 'mcq', label: 'Concept' },
+              { id: 'capstone', label: 'Final Practice' },
             ] as const
           ).map((tab) => (
             <button
@@ -67,7 +103,7 @@ export const ExercisesHubView: React.FC = () => {
               onClick={() => setFilter(tab.id)}
               className={`cursor-pointer rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors ${
                 filter === tab.id
-                  ? 'bg-[var(--cwk-ink)] text-[var(--cwk-bg)]'
+                  ? 'bg-[var(--cwk-accent)] text-[var(--cwk-on-accent)]'
                   : 'text-[var(--cwk-muted)] hover:text-[var(--cwk-ink)]'
               }`}
             >
@@ -94,8 +130,7 @@ export const ExercisesHubView: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 font-mono text-xs">
                   <span className="text-[var(--cwk-pink-ink)]">
-                    CH {String(item.chapterOrder).padStart(2, '0')} &bull;{' '}
-                    {item.challenge.kind === 'code' ? 'Pyodide Code' : 'Concept Check'}
+                    {item.labelPrefix} &bull; {KIND_LABELS[item.challenge.kind]}
                   </span>
                   <span
                     className={`rounded-full border px-2 py-0.5 text-[11px] ${
@@ -115,7 +150,7 @@ export const ExercisesHubView: React.FC = () => {
               <div className="flex items-center justify-between border-t border-[var(--cwk-border)] pt-3">
                 <span className="text-xs text-[var(--cwk-muted)]">{item.chapterTitle}</span>
                 <Link
-                  to={`/tracks/scipy/lesson/${item.chapterId}`}
+                  to={item.to}
                   className="font-mono text-xs font-semibold text-[var(--cwk-pink-ink)] hover:underline"
                 >
                   {item.solved ? 'Review →' : 'Solve Now →'}

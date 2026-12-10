@@ -58,7 +58,7 @@ export const TrackPlaceholderPage: React.FC = () => {
               </div>
               <p className="max-w-2xl text-sm leading-[22px] text-[var(--cwk-ink)]/80">
                 {isLive
-                  ? 'The 10-chapter SciPy curriculum, live Pyodide Web Worker runner, Split/Guide/Deck lesson views, and Mistakes Vault drills plug directly into this workspace shell.'
+                  ? 'The 11-chapter SciPy curriculum, live Pyodide Web Worker runner, Split/Guide/Deck lesson views, and Mistakes Vault drills plug directly into this workspace shell.'
                   : `${track.shortTitle} (${track.moduleCount} modules) is registered in the modular track architecture and will use the shared studio engine.`}
               </p>
             </div>
@@ -71,7 +71,7 @@ export const TrackPlaceholderPage: React.FC = () => {
         {track.chapters.length > 0 && (
           <section className="space-y-3">
             <h2 className="font-display text-[18px] font-bold leading-6">
-              SciPy 10-Chapter Syllabus Map
+              SciPy 11-Chapter Syllabus Map
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {track.chapters.map((ch) => {

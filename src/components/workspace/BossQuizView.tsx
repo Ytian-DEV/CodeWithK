@@ -138,7 +138,7 @@ export const BossQuizView: React.FC = () => {
       <div className="mx-auto flex w-full max-w-[820px] flex-col gap-6 py-2">
         <div className="rounded-[16px] border border-[var(--cwk-border)] bg-[var(--cwk-surface)] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <StatPill type="live" label="25 Questions • All 10 Chapters" />
+            <StatPill type="live" label="25 Questions • All 11 Chapters" />
             {quizBestPct !== null && (
               <span className="font-mono text-xs text-[var(--cwk-pink-ink)]">
                 Personal Best: {quizBestPct}%
